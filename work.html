@@ -7,15 +7,9 @@
       name="description"
       content="David Wong’s work in revenue automation at PwC, Jimoa for iPhone, and projects in event discovery, music sharing, and nonprofit e-commerce."
     />
-    <meta name="theme-color" content="#e9edf0" />
+    <meta name="theme-color" content="#cedbe3" />
     <title>Work · David Wong</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&family=DM+Mono:wght@300;400;500&family=Newsreader:ital,wght@0,400;1,500&display=swap"
-      rel="stylesheet"
-    />
     <link rel="stylesheet" href="./styles.css" />
     <script src="./site.js" defer></script>
     <link rel="canonical" href="https://dmwong25.github.io/work.html" />
@@ -36,68 +30,104 @@
       content="A mountain valley photographed by David Wong"
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="stylesheet" href="./theme.css" />
+    <link rel="preload" href="./assets/fonts/radley-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./theme.css?v=field-print" />
+    <link rel="stylesheet" href="./interior-pages.css" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
     <!-- SHARED HEADER -->
-    <header class="site-nav" data-nav>
-      <a class="wordmark" href="./index.html"
-        >David Wong<span class="brand-dot">.</span></a
-      >
+    <header class="site-nav" id="top" tabindex="-1">
       <nav aria-label="Main navigation">
         <ul>
-          <li><a href="./index.html">Home</a></li>
+          <li>
+            <a class="home-link" href="./index.html" aria-label="David Wong, home">
+              <span class="owner-name">David Wong</span><span class="home-short">Home</span>
+            </a>
+          </li>
           <li><a href="./work.html" aria-current="page">Work</a></li>
           <li><a href="./archive.html">Photos</a></li>
           <li><a href="./about.html">About</a></li>
           <li><a href="./notes.html">Notes</a></li>
-          <li><a href="./recommendations.html">Favorites</a></li>
+          <li><a href="./recommendations.html">Listening</a></li>
+          <li class="contact-item"><a href="#contact">Contact</a></li>
         </ul>
       </nav>
-      <a class="nav-contact" href="#contact"
-        >Contact <span aria-hidden="true">↗</span></a
-      >
     </header>
     <!-- END SHARED HEADER -->
 
     <main id="main" tabindex="-1">
       <div class="page-head">
-        <p class="eyebrow">Work · 2018 to Present</p>
-        <h1>Work &amp; <em>projects.</em></h1>
-        <p class="page-intro">
-          My work at PwC, the app I’m building, and projects from college and
-          my time at Itara.
-        </p>
-        <nav class="work-jump-nav" aria-label="On this page">
-          <span class="mono">On this page</span>
-          <a href="#pwc">PwC</a>
+        <h1 class="section-title">Selected work</h1>
+        <p class="page-intro">I build data tools at PwC and apps that connect music to places.</p>
+        <nav class="work-jump-nav" aria-label="Jump to a project">
           <a href="#jimoa">Jimoa</a>
+          <a href="#pwc">PwC</a>
           <a href="#p5c-events">P-5C Events</a>
           <a href="#musicmap">MusicMap</a>
           <a href="#itara">Itara</a>
         </nav>
       </div>
 
+      <section class="app-feature" id="jimoa" aria-labelledby="jimoa-heading">
+        <div class="app-feature-panel">
+          <div class="app-feature-copy">
+            <h2 id="jimoa-heading">Jimoa</h2>
+            <p class="eyebrow">iPhone app in development</p>
+            <p class="app-feature-intro">I’m building an app for sharing music
+              and the places and memories connected to it.</p>
+            <a class="text-link app-beta-link" href="https://testflight.apple.com/join/cNnAdM93" target="_blank" rel="noreferrer">Try Jimoa on TestFlight <svg class="mark" aria-hidden="true" focusable="false" width="24" height="24"><use href="./assets/marks.svg#link"></use></svg></a>
+            <details class="work-details jimoa-details">
+              <summary>How Jimoa works</summary>
+              <p>A post starts with a song. Add a location, a few words, and
+                photos, then choose to share it with friends or publicly.</p>
+              <dl class="app-feature-details">
+                <div>
+                  <dt>Music on a map</dt>
+                  <dd>Browse posts on Home or explore the places people have
+                    connected to their songs.</dd>
+                </div>
+                <div>
+                  <dt>A conversation around a song</dt>
+                  <dd>Like, comment, and reply to posts, or bookmark them privately
+                    to come back to later.</dd>
+                </div>
+                <div>
+                  <dt>A private Journal</dt>
+                  <dd>Keep your own entries in a private space. An entry stays
+                    private unless you choose to share it.</dd>
+                </div>
+              </dl>
+            </details>
+          </div>
+          <figure class="app-feature-visual">
+            <a href="./assets/projects/jimoa-app-preview.webp" target="_blank" rel="noreferrer" aria-label="View a larger Jimoa app preview">
+              <img src="./assets/projects/jimoa-app-preview.webp"
+                srcset="./assets/projects/jimoa-app-preview-small.webp 720w, ./assets/projects/jimoa-app-preview.webp 1440w"
+                sizes="(max-width: 700px) 85vw, (max-width: 1000px) 40vw, 420px"
+                width="1440" height="2560" decoding="async"
+                alt="Jimoa app preview showing the Home feed, music map, and a Journal entry, with the headline Share a song. Keep a memory." />
+            </a>
+            <figcaption>Home, Map, and Journal</figcaption>
+          </figure>
+        </div>
+      </section>
+
       <section class="current-work" id="pwc" aria-labelledby="pwc-heading">
         <div class="current-work-head">
           <div>
-            <p class="eyebrow">Currently · Since 2025</p>
-            <h2 id="pwc-heading">Data analyst · PwC</h2>
+            <h2 id="pwc-heading">Data analyst at PwC</h2>
+            <p class="current-meta">Since 2025 · Silicon Valley</p>
           </div>
-          <p class="current-meta">
-            DAT Tech &amp; Data · Revenue Automation · Silicon Valley
-          </p>
         </div>
         <p class="current-copy">
-          I work in revenue automation within PwC’s DAT Tech &amp; Data team in
-          Silicon Valley. My work connects revenue models, data validation,
+          I work in revenue automation within PwC’s DAT Tech &amp; Data team.
+          My work connects revenue models, data validation,
           and the tools used to run those processes.
         </p>
         <section class="role-example" aria-labelledby="recast-heading">
           <div>
-            <p class="eyebrow">Project example</p>
             <h3 id="recast-heading">Revenue recast for audit preparation</h3>
             <p>The client needed a revenue recast across a large volume of
               booking and invoice records in preparation for an audit.</p>
@@ -109,7 +139,6 @@
         </section>
         <ul class="current-points">
           <li>
-            <span>01</span>
             <div>
               <h3>Revenue models</h3>
               <p>
@@ -120,7 +149,6 @@
             </div>
           </li>
           <li>
-            <span>02</span>
             <div>
               <h3>Processing tools</h3>
               <p>
@@ -130,7 +158,6 @@
             </div>
           </li>
           <li>
-            <span>03</span>
             <div>
               <h3>Python workflows</h3>
               <p>
@@ -142,59 +169,12 @@
         </ul>
       </section>
 
-      <section class="app-feature" id="jimoa" aria-labelledby="jimoa-heading">
-        <div class="app-feature-panel">
-          <div class="app-feature-copy">
-            <p class="eyebrow">Currently building · iPhone app</p>
-            <h2 id="jimoa-heading">Jimoa</h2>
-            <p class="app-feature-intro">I’m building an app for sharing music
-              and the places and memories connected to it.</p>
-            <p>A post starts with a song. Add a location, a few words, and
-              photos, then choose to share it with friends or publicly.</p>
-            <dl class="app-feature-details">
-              <div>
-                <dt>Music on a map</dt>
-                <dd>Browse posts on Home or explore the places people have
-                  connected to their songs.</dd>
-              </div>
-              <div>
-                <dt>A conversation around a song</dt>
-                <dd>Like, comment, and reply to posts, or bookmark them privately
-                  to come back to later.</dd>
-              </div>
-              <div>
-                <dt>A private Journal</dt>
-                <dd>Keep your own entries in a private space. An entry stays
-                  private unless you choose to share it.</dd>
-              </div>
-            </dl>
-            <a class="text-link app-beta-link" href="https://testflight.apple.com/join/cNnAdM93" target="_blank" rel="noreferrer">View the TestFlight beta ↗</a>
-            <p class="app-feature-status">In development · Feedback welcome</p>
-          </div>
-          <figure class="app-feature-visual">
-            <a href="./assets/projects/jimoa-app-preview.webp" target="_blank" rel="noreferrer" aria-label="View a larger Jimoa app preview">
-              <img src="./assets/projects/jimoa-app-preview.webp"
-                srcset="./assets/projects/jimoa-app-preview-small.webp 720w, ./assets/projects/jimoa-app-preview.webp 1440w"
-                sizes="(max-width: 700px) 85vw, (max-width: 1000px) 40vw, 420px"
-                width="1440" height="2560" loading="lazy" decoding="async"
-                alt="Jimoa app preview showing the Home feed, music map, and a Journal entry, with the headline Share a song. Keep a memory." />
-            </a>
-            <figcaption>Home, Map, and Journal · Select to view larger</figcaption>
-          </figure>
-        </div>
-      </section>
-
       <div class="page-head page-head-tight">
-        <p class="eyebrow">Selected projects</p>
-        <h2>Past projects.</h2>
-        <p class="page-intro">
-          Event discovery, music sharing, and an online storefront.
-        </p>
+        <h2>Past projects</h2>
       </div>
 
       <div class="work-spreads">
         <article class="project-spread project-with-flow" id="p5c-events">
-          <p class="index-num">01</p>
           <div>
             <h2>P-5C Events</h2>
             <p class="project-meta">Team project · P-ai at the Claremont Colleges</p>
@@ -203,6 +183,7 @@
               searchable collection of events for students at the five
               Claremont Colleges.
             </p>
+            <details class="work-details"><summary>How P-5C Events works</summary>
             <dl class="case-details">
               <div>
                 <dt>The idea</dt>
@@ -219,30 +200,29 @@
                 </dd>
               </div>
             </dl>
+            </details>
             <a
               class="text-link"
               href="https://github.com/dmwong25/p-5cevents"
               target="_blank"
               rel="noreferrer"
-              >View the public repository ↗</a
+              >View the public repository <svg class="mark" aria-hidden="true" focusable="false" width="24" height="24"><use href="./assets/marks.svg#link"></use></svg></a
             >
             <p class="project-stack">
               React · Flask · SQLAlchemy · OpenAI API · Docker
             </p>
           </div>
           <figure class="project-flow events-flow">
-            <figcaption>Product flow · P-5C Events</figcaption>
+            <figcaption>How students find an event</figcaption>
             <ol>
-              <li><span class="mono">01 / Input</span><strong>Campus emails</strong><p>Extract event information from incoming messages.</p></li>
-              <li><span class="mono">02 / Organize</span><strong>Event details</strong><p>Descriptions and labels created with the OpenAI API.</p></li>
-              <li><span class="mono">03 / Discover</span><strong>Interest-based matches</strong><p>Students describe what they’re interested in.</p></li>
+              <li><strong>Campus emails</strong><p>Extract event information from incoming messages.</p></li>
+              <li><strong>Event details</strong><p>Descriptions and labels created with the OpenAI API.</p></li>
+              <li><strong>Interest-based matches</strong><p>Students describe what they’re interested in.</p></li>
             </ol>
-            <p class="flow-caption">Concept diagram of the event-discovery flow.</p>
           </figure>
         </article>
 
         <article class="project-spread project-with-flow" id="musicmap">
-          <p class="index-num">02</p>
           <div>
             <h2>MusicMap</h2>
             <p class="project-meta">Software engineering project · 2024</p>
@@ -250,35 +230,28 @@
               A web app where people can attach songs and stories to locations
               on a map.
             </p>
-            <dl class="case-details">
-              <div>
-                <dt>My contribution</dt>
-                <dd>
-                  I built the React front end and worked on the backend
-                  integration for the song, location, and story data.
-                </dd>
-              </div>
-            </dl>
+            <details class="work-details">
+              <summary>My work on MusicMap</summary>
+              <p class="project-copy">I built the React front end and worked on the backend
+                integration for the song, location, and story data.</p>
+            </details>
             <a
               class="text-link"
               href="https://github.com/angiezh/MusicMap"
               target="_blank"
               rel="noreferrer"
-              >View MusicMap on GitHub ↗</a
+              >View MusicMap on GitHub <svg class="mark" aria-hidden="true" focusable="false" width="24" height="24"><use href="./assets/marks.svg#link"></use></svg></a
             >
             <p class="project-stack">React · MongoDB</p>
           </div>
           <figure class="project-flow music-flow">
-            <figcaption>Product concept · MusicMap</figcaption>
+            <figcaption>A MusicMap post</figcaption>
             <div class="map-motif" aria-hidden="true"><span>♪</span><span>♪</span><span>♪</span></div>
-            <p class="map-equation">A place. A song. A story.</p>
             <p>Music posts connect a track and a personal story to a location on the map.</p>
-            <p class="flow-caption">Concept illustration of location-based music posts.</p>
           </figure>
         </article>
 
         <article class="project-spread" id="itara">
-          <p class="index-num">03</p>
           <div>
             <h2>Itara</h2>
             <p class="project-meta">Product &amp; technology · 2018 to 2023</p>
@@ -286,41 +259,37 @@
               An online store for a nonprofit selling artisan products made by
               Rwandan genocide survivors.
             </p>
-            <dl class="case-details">
-              <div>
-                <dt>My contribution</dt>
-                <dd>
-                  I integrated Shopify, built the storefront in HTML, CSS, and
-                  JavaScript, and maintained the sales and inventory systems.
-                </dd>
-              </div>
-            </dl>
-            <figure class="project-evidence">
-              <a
-                href="https://www.itarastudio.org/"
-                target="_blank"
-                rel="noreferrer"
-                ><img
-                  src="./assets/projects/itara-current.webp"
-                  width="1270"
-                  height="714"
-                  alt="The current Itara Studio homepage"
-                  loading="lazy"
-              /></a>
-              <figcaption>
-                Current Itara website, September 2026. My listed role covers
-                2018–2023.
-              </figcaption>
-            </figure>
+            <details class="work-details">
+              <summary>My work at Itara</summary>
+              <p class="project-copy">I integrated Shopify, built the storefront in HTML, CSS, and
+                JavaScript, and maintained the sales and inventory systems.</p>
+            </details>
             <a
               class="text-link"
               href="https://www.itarastudio.org/"
               target="_blank"
               rel="noreferrer"
-              >Visit Itara Studio ↗</a
+              >Visit Itara Studio <svg class="mark" aria-hidden="true" focusable="false" width="24" height="24"><use href="./assets/marks.svg#link"></use></svg></a
             >
             <p class="project-stack">Shopify · JavaScript · HTML · CSS</p>
           </div>
+          <figure class="project-evidence">
+            <a
+              href="https://www.itarastudio.org/"
+              target="_blank"
+              rel="noreferrer"
+              ><img
+                src="./assets/projects/itara-current.webp"
+                width="1270"
+                height="714"
+                alt="The current Itara Studio homepage"
+                loading="lazy"
+            /></a>
+            <figcaption>
+              Current Itara website, September 2026. My listed role covers
+              2018–2023.
+            </figcaption>
+          </figure>
         </article>
       </div>
 
@@ -332,60 +301,20 @@
     </main>
 
     <!-- SHARED FOOTER -->
-    <footer class="site-footer" id="contact">
-      <div class="footer-top">
-        <div>
-          <p class="eyebrow">Contact</p>
-          <h2>Get in touch.</h2>
-        </div>
-        <div class="footer-contact">
-          <a class="contact-link" href="mailto:davidmwong2021@gmail.com"
-            >Email me <span aria-hidden="true">↗</span></a
-          >
-          <div class="contact-copy">
-            <span>davidmwong2021@gmail.com</span
-            ><button type="button" data-copy-email hidden>Copy email</button>
-          </div>
-          <p
-            class="contact-copy-status"
-            role="status"
-            aria-atomic="true"
-            data-copy-email-status
-          ></p>
-          <p>You can also find me on LinkedIn, GitHub, and Instagram.</p>
-        </div>
+    <footer class="site-footer" id="contact" tabindex="-1" aria-labelledby="contact-heading">
+      <div class="footer-contact">
+        <h2 id="contact-heading">Contact</h2>
+        <a href="mailto:davidmwong2021@gmail.com">davidmwong2021@gmail.com</a>
+        <button type="button" data-copy-email hidden>Copy email</button>
+        <span role="status" aria-atomic="true" data-copy-email-status></span>
       </div>
-      <div class="footer-bottom">
-        <a class="wordmark" href="./index.html"
-          >David Wong<span class="brand-dot">.</span></a
-        >
-        <p>Silicon Valley, CA · <span data-year>2026</span></p>
-        <nav aria-label="Social links">
-          <a
-            href="https://www.linkedin.com/in/davidwongg/"
-            target="_blank"
-            rel="noreferrer"
-            >LinkedIn ↗</a
-          ><a
-            href="https://github.com/dmwong25"
-            target="_blank"
-            rel="noreferrer"
-            >GitHub ↗</a
-          ><a
-            href="https://www.instagram.com/davidwong.25/"
-            target="_blank"
-            rel="noreferrer"
-            >Instagram ↗</a
-          >
-          <a
-            href="https://www.instagram.com/dwong.pics/"
-            target="_blank"
-            rel="noreferrer"
-            >Photography Instagram ↗</a
-          >
-        </nav>
-        <a href="#main">Back to top ↑</a>
-      </div>
+      <nav aria-label="Social links">
+        <a href="https://www.linkedin.com/in/davidwongg/" target="_blank" rel="noreferrer">LinkedIn</a>
+        <a href="https://github.com/dmwong25" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://www.instagram.com/davidwong.25/" target="_blank" rel="noreferrer">Personal Instagram</a>
+        <a href="https://www.instagram.com/dwong.pics/" target="_blank" rel="noreferrer">Photography Instagram</a>
+      </nav>
+      <a class="return-link" href="#top">Back to top</a>
     </footer>
     <!-- END SHARED FOOTER -->
   </body>

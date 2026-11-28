@@ -1,0 +1,155 @@
+.home-shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 86px);
+  padding-block: clamp(32px, 4.8vw, 66px);
+}
+
+.shelf-single {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(18px, 2vw, 28px);
+  padding: clamp(18px, 2.4vw, 34px);
+  background: var(--print);
+}
+
+.shelf-single-object {
+  position: relative;
+  width: 100%;
+  max-width: 230px;
+}
+
+.single-pack {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.21;
+  margin-block: 8px 4px;
+  perspective: 520px;
+}
+
+.single-vinyl,
+.single-jacket {
+  position: absolute;
+  height: 100%;
+  aspect-ratio: 1;
+}
+
+.single-vinyl {
+  inset: 0 0 auto auto;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--print) 0 2%, #617d8b 2.4% 19%, transparent 20%),
+    repeating-radial-gradient(circle, #344551 0 1px, #253743 1.4px 3px);
+}
+
+.single-jacket {
+  left: 2%;
+  transform: rotate(-5deg);
+  transform-origin: 52% 65%;
+  background-color: var(--paper-deep);
+  background-image:
+    url("https://i.scdn.co/image/ab67616d0000b2739a03ff40f308fea55054aa68"),
+    radial-gradient(ellipse at 30% 100%, #6b8698 0 25%, #bdcdd7 25.5% 44%, #dbe3e4 44.5% 65%, #8b9faa 65.5%);
+  background-size: cover;
+  background-position: center;
+  box-shadow: 1px 2px 3px #20334035;
+}
+
+.shelf-single:has([data-cover="flaws"]:not([hidden])) .single-jacket {
+  background-image:
+    url("https://i.scdn.co/image/ab67616d0000b27324f8c3ad20b7c6cfecb5832e"),
+    repeating-linear-gradient(135deg, var(--paper) 0 14px, var(--paper-deep) 14px 15px);
+}
+
+.shelf-listening-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 500 15px/1.35 var(--font-sans);
+  color: var(--accent);
+}
+
+.single-flip {
+  position: absolute;
+  inset: -4px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  padding: 0 17% 3% 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.single-flip .mark {
+  width: 29px;
+  height: 29px;
+  padding: 5px;
+  background: var(--print);
+  border: 1px solid var(--ink-soft);
+  border-radius: 50%;
+}
+
+.single-flip:is(:hover, :focus-visible) .mark { background: var(--ink); color: var(--print); }
+.single-flip:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.shelf-listening-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.single-copy { min-width: 0; }
+.single-copy h2 {
+  color: var(--ink-soft);
+  font: 500 15px/1.4 var(--font-sans);
+  letter-spacing: 0;
+  margin-bottom: 9px;
+}
+
+.shelf-tracks a {
+  display: inline-block;
+  min-height: 44px;
+  margin-bottom: -4px;
+  color: var(--ink);
+  font: 400 clamp(25px, 2.25vw, 34px)/1.12 var(--font-serif);
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .12em;
+}
+
+.shelf-tracks a:hover { text-decoration-color: var(--accent); }
+.single-copy .record-artist { margin: 4px 0; color: var(--ink-soft); font-size: 15px; }
+.shelf-listening-link { gap: 6px; text-underline-offset: 4px; }
+
+.shelf-writing {
+  display: grid;
+  gap: 16px;
+}
+
+.shelf-writing section + section {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.shelf-writing h2 {
+  font: 400 clamp(23px, 2.1vw, 29px)/1.18 var(--font-serif);
+  letter-spacing: -.02em;
+}
+
+.shelf-writing h2 a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ink); text-decoration: none; }
+.shelf-writing h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
+.shelf-writing h2 .mark { flex: none; color: var(--accent); width: 18px; height: 18px; }
+.shelf-writing p { max-width: 42ch; color: var(--ink-soft); font: 400 17px/1.5 var(--font-sans); }
+
+@media (max-width: 840px) {
+  .home-shelf { grid-template-columns: minmax(0, 1fr); gap: 25px; }
+  .shelf-single { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); }
+  .shelf-writing { gap: 12px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .single-vinyl { transition: transform .28s var(--ease); }
+  .shelf-single-object:has(.single-flip:hover) .single-vinyl { transform: translateX(4%); }
+}

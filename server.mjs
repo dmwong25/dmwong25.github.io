@@ -1,4 +1,4 @@
-import { createReadStream, realpathSync, statSync } from "node:fs";
+import { createReadStream, readFileSync, realpathSync, statSync } from "node:fs";
 import { extname, isAbsolute, relative, resolve, sep } from "node:path";
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
@@ -10,6 +10,8 @@ const types = {
   ".json": "application/json; charset=utf-8",
   ".png": "image/png",
   ".svg": "image/svg+xml",
+  ".ttf": "font/ttf",
+  ".woff2": "font/woff2",
   ".webp": "image/webp",
 };
 
@@ -59,6 +61,25 @@ export function createPreviewServer({ root = process.cwd() } = {}) {
         return;
       }
     } catch {
+      const wantsPage =
+        request.headers.accept?.includes("text/html") &&
+        ["", ".html"].includes(extname(pathname));
+      if (wantsPage) {
+        try {
+          const fallback = realpathSync(resolve(documentRoot, "404.html"));
+          if (isWithinRoot(documentRoot, fallback)) {
+            const html = readFileSync(fallback);
+            response.writeHead(404, {
+              "Cache-Control": "no-store",
+              "Content-Type": types[".html"],
+            });
+            response.end(html);
+            return;
+          }
+        } catch {
+          // A preview root can contain assets only.
+        }
+      }
       fail(404, "Not found");
       return;
     }

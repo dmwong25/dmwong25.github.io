@@ -3,6 +3,11 @@ import { readFileSync, existsSync } from "node:fs";
 
 // Check cross-page links and assets before a static GitHub Pages deployment.
 const root = new URL("../", import.meta.url);
+function localTarget(path, file) {
+  return path.startsWith("/")
+    ? new URL(path.slice(1) || "index.html", root)
+    : new URL(path, file);
+}
 const pages = [
   "index.html",
   "work.html",
@@ -25,9 +30,7 @@ for (const page of pages) {
   assert.equal(new Set(ids).size, ids.length, `${page}: no duplicate IDs`);
   for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     if (/^(https?:|mailto:|data:)/.test(match[1])) continue;
-    const target = match[1].startsWith("/")
-      ? new URL(match[1].slice(1) || "index.html", root)
-      : new URL(match[1], file);
+    const target = localTarget(match[1], file);
     const fragment = target.hash.slice(1);
     target.hash = "";
     assert(existsSync(target), `${page}: missing ${match[1]}`);
@@ -57,7 +60,7 @@ for (const page of pages) {
         );
         if (!/^https?:/.test(path))
           assert(
-            existsSync(new URL(path, file)),
+            existsSync(localTarget(path, file)),
             `${page}: missing responsive image ${path}`,
           );
       }
