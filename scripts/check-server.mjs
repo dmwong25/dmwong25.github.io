@@ -16,9 +16,9 @@ assert.ok(
   "A sibling directory sharing the root prefix must not be served",
 );
 
-const read = (port, path) =>
+const read = (port, path, headers) =>
   new Promise((resolveRequest, reject) => {
-    const req = request({ hostname: "127.0.0.1", port, path }, (response) => {
+    const req = request({ hostname: "127.0.0.1", port, path, headers }, (response) => {
       const chunks = [];
       response.on("data", (chunk) => chunks.push(chunk));
       response.on("end", () =>
@@ -51,6 +51,13 @@ try {
     404,
   );
   assert.equal((await read(port, "/assets")).status, 404);
+  const missingPage = await read(port, "/nested/missing-page", { accept: "text/html" });
+  assert.equal(missingPage.status, 404);
+  assert.match(missingPage.headers["content-type"], /^text\/html/);
+  assert.match(missingPage.body, /<title>Page not found/);
+  const missingAsset = await read(port, "/missing-script.js", { accept: "*/*" });
+  assert.equal(missingAsset.status, 404);
+  assert.match(missingAsset.headers["content-type"], /^text\/plain/);
   for (const path of ["/%", "/%C0%AF", "/%00"]) {
     assert.equal(
       (await read(port, path)).status,

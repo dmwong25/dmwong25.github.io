@@ -24,6 +24,13 @@ export function isWithinRoot(root, filePath) {
 
 export function createPreviewServer({ root = process.cwd() } = {}) {
   const documentRoot = realpathSync(resolve(root));
+  const resolveFile = (path) => {
+    const file = realpathSync(path);
+    if (!isWithinRoot(documentRoot, file) || !statSync(file).isFile()) {
+      throw new Error("Not a preview file");
+    }
+    return file;
+  };
   return createServer((request, response) => {
     const fail = (status, message) => {
       response.writeHead(status, {
@@ -49,18 +56,19 @@ export function createPreviewServer({ root = process.cwd() } = {}) {
       return;
     }
     let resolvedFile;
+    let status = 200;
     try {
-      resolvedFile = realpathSync(filePath);
-      if (
-        !isWithinRoot(documentRoot, resolvedFile) ||
-        !statSync(resolvedFile).isFile()
-      ) {
-        fail(404, "Not found");
-        return;
-      }
+      resolvedFile = resolveFile(filePath);
     } catch {
-      fail(404, "Not found");
-      return;
+      if (!request.headers.accept?.includes("text/html")) {
+        return fail(404, "Not found");
+      }
+      try {
+        resolvedFile = resolveFile(resolve(documentRoot, "404.html"));
+        status = 404;
+      } catch {
+        return fail(404, "Not found");
+      }
     }
 
     const stream = createReadStream(resolvedFile);
@@ -68,7 +76,7 @@ export function createPreviewServer({ root = process.cwd() } = {}) {
       if (!response.headersSent) fail(500, "Could not read file");
       else response.destroy();
     });
-    response.writeHead(200, {
+    response.writeHead(status, {
       "Cache-Control": "no-store",
       "Content-Type":
         types[extname(resolvedFile)] || "application/octet-stream",

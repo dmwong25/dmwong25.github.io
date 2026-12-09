@@ -1,37 +1,29 @@
-# David Wong — personal site
+# David Wong’s personal site
 
-A personal home for David Wong's work in data, software, photography, and music. Six responsive static pages with a blue-and-paper visual identity, original photographs, and no runtime dependencies.
+The portfolio uses David’s photographs, project work, and music collection. All six pages are static and run without a deployment build.
 
-## Run locally
+## Preview and check
 
-```powershell
-npm start
-```
+Run `node server.mjs` and open `http://127.0.0.1:4173/`. Run `npm run check` to verify links, anchors, image dimensions, gallery inventory, shuffle behavior, putting rules, and the preview server.
 
-Then open `http://127.0.0.1:4173`.
+## Structure
 
-Node.js is the only runtime requirement. `node server.mjs` also starts the preview directly. Run `npm run check` (or `node --check site.js` and `node scripts/check.mjs`) before publishing to verify local links, anchors, image dimensions, headings, and the gallery inventory.
+- `index.html` opens with six photographs. Buttons, arrow keys, and swipes change frames. Update the sequence in `portfolio.js` and keep the first image in the HTML for immediate loading.
+- `work.html` pairs a project index with five linked entries. See `assets/projects/README.md` for image provenance.
+- `archive.html` opens with eight selected photographs. Below them, the grid, contact sheet and index share the same filters and saves. The random photo button draws from the current results.
+- `about.html` includes a three-photo album and expandable experience, education and credential entries.
+- `notes.html` lets visitors compare a digital photo in color and grayscale and flip a sample postcard.
+- `recommendations.html` includes selections generated from `content/recommendations.json`.
 
-The site uses no framework or required deployment build. Six static pages share the base stylesheet, a theme stylesheet, and one interaction script:
+Keep shared headers and footers in sync across pages. The mobile menu collapses when JavaScript is available. Core links and the gallery remain usable without it. Base styles live in `styles.css`. The song artwork and editor use `theme.css`. The cover and masthead use `portfolio.css`. Page layouts and the footer use `interiors.css`. Gallery views and the photo viewer use `gallery.css`.
 
-- `index.html` — home
-- `work.html` — project index and write-ups
-- `archive.html` — photograph archive
-- `about.html` — bio, experience, and credentials
-- `notes.html` — short entries about photography and projects
-- `recommendations.html` — recommendations generated from `content/recommendations.json`
-
-Base layout lives in `styles.css`; the wave to earth-inspired palette, typography, print borders, and responsive refinements live in `theme.css`. Shared interactions (nav state, year/subject filters, and the keyboard-accessible photo viewer) live in `site.js`. The header/nav and footer markup is duplicated across the six pages (no server-side includes on GitHub Pages) — keep them in sync using the `SHARED HEADER` / `SHARED FOOTER` comments in each file. Each navigation has a page-specific `aria-current` attribute.
-
-The MusicMap card uses its original repository logo. The Itara image shows the current September 2026 site, not a historical screenshot of David's 2018–2023 contribution. P-5C uses decorative artwork. Repository and contribution links are included in the Work page; no unverified outcome metrics or live demos are claimed. See `assets/projects/README.md` for provenance.
-
-The core content is visible without JavaScript. JavaScript enables year and subject filtering and the photo dialog. Filters retain document order, photo links use stable frame IDs, and the viewer uses the consecutive display captions independently of the current filter. Deep links reset filters when necessary. Escape closes the viewer; arrow keys navigate; closing restores keyboard focus. Reduced-motion preferences disable animation and smooth scrolling.
+`site.js` handles shared navigation, the album, project index, notes, and email copying. `gallery.js` handles the filmstrip, archive and viewer. Gallery links use stable photo IDs even when the display order changes. Visitors can pair a homepage photo with a song or start a concert postcard with their latest pick on Favorites. The postcard URL carries a frame ID and optional public track ID. The editor resolves them against the gallery and local song collection before showing a printable song credit. Recipient and message text stay in the visitor’s browser. The optional putting game uses `putting.js` for aiming and shot calculations.
 
 ## Recommendations and notes
 
 Edit `content/recommendations.json`, then run `npm run build:recommendations` or `node scripts/build-recommendations.mjs`. Only populated categories appear. Instructions are in `content/README.md`. The current music entries come from the connected Spotify listening-history request and are a static selection, not an automatic feed or ranked list. The page contains no Spotify credentials and does not automatically play audio.
 
-Use sentence case throughout navigation, headings, and labels, while preserving proper names and artists' official capitalization. Neither stylesheet should force uppercase or lowercase text.
+Use sentence case throughout navigation, headings, and labels, while preserving proper names and artists' official capitalization. No stylesheet should force uppercase or lowercase text.
 
 Add notes directly to `notes.html`, using stable article IDs and a homepage link when an entry should be featured. The first entry is based on the existing biography's film-class details. Add personal observations in David's own words.
 
@@ -52,6 +44,8 @@ The existing GitHub Pages setup can serve these files directly. Merge the review
 The findings, completed improvements, and content still needing David’s input are recorded in `docs/website-audit-2026-09-25.md`.
 
 The photo archive supports description/date search, year and subject filters, a selected-photograph collection, local saves, and per-photo share/email links. Image anchors work even when JavaScript is unavailable. Mark a gallery figure with `data-photo-selected` to include it in the curated collection; keep stable frame IDs when adding photos.
+
+The filmstrip is a separate edit. Each button in `archive.html` references the matching figure through `data-feature`. Its accessible label supplies the displayed title and `data-x` sets the horizontal crop position. Keep the initial caption, image and link aligned with the first button. The viewer moves through the featured sequence when opened there, or through filtered results when opened from the archive. Arrow keys navigate when fitted and pan when zoomed. Use + or - to change magnification and Escape to close.
 
 `npm run check` includes song-library validation and shuffle/failure/timeout tests, responsive-source checks, and local preview server regression checks. New photos can be added without changing a fixed count in the check script. Keep visible homepage/archive counts and documentation aligned with the gallery.
 

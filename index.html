@@ -7,7 +7,7 @@
       name="description"
       content="David Wong is a data analyst and photographer in Silicon Valley. Explore his work in data, automation, software, and photography."
     />
-    <meta name="theme-color" content="#e9edf0" />
+    <meta name="theme-color" content="#244054" />
     <title>David Wong · Work & Photography</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,6 +18,7 @@
     />
     <link rel="stylesheet" href="./styles.css" />
     <script src="./site.js" defer></script>
+    <script src="./portfolio.js" type="module"></script>
     <link rel="canonical" href="https://dmwong25.github.io/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="David Wong" />
@@ -29,14 +30,16 @@
     <meta property="og:url" content="https://dmwong25.github.io/" />
     <meta
       property="og:image"
-      content="https://dmwong25.github.io/assets/photos/frame-16.webp"
+      content="https://dmwong25.github.io/assets/photos/frame-66.webp"
     />
     <meta
       property="og:image:alt"
-      content="A mountain valley photographed by David Wong"
+      content="A lifeguard tower on an empty beach photographed by David Wong"
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="stylesheet" href="./theme.css?v=home-layout-20260926" />
+    <link rel="stylesheet" href="./theme.css" />
+    <link rel="stylesheet" href="./portfolio.css" />
+    <link rel="stylesheet" href="./interiors.css" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -62,356 +65,126 @@
       }
     </script>
   </head>
-  <body>
+  <body class="home">
     <a class="skip-link" href="#main">Skip to content</a>
 
     <!-- SHARED HEADER -->
-    <header class="site-nav" data-nav>
-      <a class="wordmark" href="./index.html" aria-current="page"
-        >David Wong<span class="brand-dot">.</span></a
-      >
-      <nav aria-label="Main navigation">
-        <ul>
-          <li><a href="./index.html" aria-current="page">Home</a></li>
-          <li><a href="./work.html">Work</a></li>
-          <li><a href="./archive.html">Photos</a></li>
-          <li><a href="./about.html">About</a></li>
-          <li><a href="./notes.html">Notes</a></li>
-          <li><a href="./recommendations.html">Favorites</a></li>
-        </ul>
+    <header class="masthead" data-nav>
+      <a class="monogram" href="./index.html" aria-label="David Wong home">dw</a>
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav" hidden>Menu <span aria-hidden="true"></span></button>
+      <nav id="main-nav" aria-label="Main navigation">
+        <a href="./work.html">Work</a>
+        <a href="./archive.html">Photos</a>
+        <a href="./about.html">About</a>
+        <a href="./notes.html">Notes</a>
+        <a href="./recommendations.html">Favorites</a>
+        <a href="#contact">Contact <span aria-hidden="true">↗</span></a>
       </nav>
-      <a class="nav-contact" href="#contact"
-        >Contact <span aria-hidden="true">↗</span></a
-      >
     </header>
     <!-- END SHARED HEADER -->
 
     <main id="main" tabindex="-1">
-      <section class="hero" aria-labelledby="intro-title">
-        <div class="hero-topline">
-          <p class="eyebrow">
-            <span class="status-dot" aria-hidden="true"></span> David Wong ·
-            Silicon Valley, CA
-          </p>
-          <p class="mono hero-edition">Work &amp; photography</p>
+      <section class="exposures" aria-label="Selected photographs" aria-roledescription="carousel">
+        <div class="exposure-art">
+          <img src="./assets/photos/frame-66.webp" width="1800" height="1200" fetchpriority="high" alt="A turquoise lifeguard tower on an empty beach beside breaking waves" style="object-position: 30% 50%" />
         </div>
-        <div class="hero-heading">
-          <h1 id="intro-title">David<br /><em>Wong.</em></h1>
-          <div class="hero-aside">
-            <p>
-              I work with data at PwC in Silicon Valley. Outside of work, I take
-              photos and play golf. Here are some of my projects and
-              photographs.
-            </p>
-            <a class="text-link" href="./about.html"
-              >About me <span aria-hidden="true">↗</span></a
-            >
+        <div class="signature">
+          <h1>David <em>Wong</em></h1>
+          <p>Data analyst at <a href="./work.html#pwc">PwC</a> &amp; photographer in Silicon Valley</p>
+        </div>
+        <div class="exposure-controls">
+          <div class="transport">
+            <button type="button" data-step="-1" hidden aria-label="Previous photograph"><svg width="27" height="20" viewBox="0 0 27 20" fill="none" aria-hidden="true"><path d="M26 10H2m8-8-8 8 8 8"/></svg></button>
+            <div aria-live="polite" aria-atomic="true"><span data-counter hidden>01 / 06</span><a href="./archive.html#frame-66" data-caption>Lifeguard tower</a></div>
+            <button type="button" data-step="1" hidden aria-label="Next photograph"><svg width="27" height="20" viewBox="0 0 27 20" fill="none" aria-hidden="true"><path d="M1 10h24M17 2l8 8-8 8"/></svg></button>
           </div>
+          <a class="explore" href="#explore" aria-label="Explore David’s work and interests"><svg width="22" height="26" viewBox="0 0 22 26" fill="none" aria-hidden="true"><path d="M11 1v23M3 16l8 8 8-8"/></svg></a>
+          <button type="button" data-pair hidden><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Pair a song</button>
         </div>
-        <figure class="hero-image">
-          <div class="print-tab" aria-hidden="true"></div>
-          <a
-            href="./archive.html#frame-17"
-            aria-label="View Frame 46 in the photography archive"
-            ><img
-              srcset="
-                ./assets/photos/small/frame-17.webp  640w,
-                ./assets/photos/frame-17.webp       1800w
-              "
-              sizes="(max-width: 700px) 85vw, 45vw"
-              src="./assets/photos/frame-17.webp"
-              width="1800"
-              height="1200"
-              fetchpriority="high"
-              alt="Snow-streaked mountains reflected in a still lake"
-            /><span class="image-cta">Photo archive ↗</span></a
-          >
-          <figcaption>
-            <span>Mountains &amp; water</span><span>07 / 2025</span>
-          </figcaption>
-        </figure>
-        <div class="hero-footnote">
-          <p>Data analyst at PwC.<br /><span>Pomona College ’25.</span></p>
-          <a href="#explore" class="mono"
-            >Selected work <span aria-hidden="true">↓</span></a
-          >
+        <p class="cover-error" role="status"></p>
+      </section>
+      <section class="directory" id="explore" aria-labelledby="work-heading">
+        <div class="section-label"><h2 id="work-heading">Selected work</h2><a href="./work.html">All work ↗</a></div>
+        <div class="work-list">
+          <a href="./work.html#pwc"><h3>PwC</h3><p>Revenue automation and data analysis</p><span aria-hidden="true">↗</span></a>
+          <a href="./work.html#jimoa"><h3>Jimoa</h3><p>An iPhone app for sharing songs and the places they remind you of</p><span aria-hidden="true">↗</span></a>
+          <a href="./work.html#musicmap"><h3>MusicMap</h3><p>A map of songs and the stories behind them</p><span aria-hidden="true">↗</span></a>
         </div>
       </section>
-
-      <section class="home-section" id="explore" aria-labelledby="work-heading">
-        <div class="home-section-head">
-          <div>
-            <p class="eyebrow">Work</p>
-            <h2 id="work-heading">Selected projects.</h2>
-          </div>
-          <a class="text-link" href="./work.html"
-            >Explore my work <span aria-hidden="true">↗</span></a
-          >
-        </div>
-        <a class="current-card" href="./work.html#pwc"
-          ><span class="eyebrow"
-            ><span class="status-dot" aria-hidden="true"></span> What I’m
-            working on</span
-          >
-          <h3>Data analysis<br />at PwC.</h3>
-          <div>
-            <p>
-              Revenue models, Python workflows, and AI-assisted automation at
-              PwC.
-            </p>
-            <span class="mono"
-              >PwC · DAT Tech &amp; Data
-              <span aria-hidden="true">↗</span></span
-            >
-          </div></a
-        >
-        <a class="app-teaser" href="./work.html#jimoa">
-          <div><p class="eyebrow">Currently building</p><h3>Jimoa</h3></div>
-          <p>An iPhone app for sharing songs, places, and the memories connected to them.</p>
-          <span aria-hidden="true">↗</span>
-        </a>
-        <div class="project-cards">
-          <a class="project-card" href="./work.html#p5c-events"
-            ><div class="project-art art-events" aria-hidden="true">
-              <span class="art-label">Claremont Colleges</span
-              ><span class="events-mark">5C<span>↗</span></span
-              ><span class="art-bottom">Campus event discovery</span>
-            </div>
-            <div class="card-meta">
-              <span>01 / Full-stack · AI</span><span>2023</span>
-            </div>
-            <h3>P-5C Events <span aria-hidden="true">↗</span></h3>
-            <p>
-              An app that finds events in campus emails and matches them to
-              students’ interests.
-            </p></a
-          >
-          <a class="project-card" href="./work.html#musicmap"
-            ><div class="project-art art-music project-real-logo">
-              <img
-                src="./assets/projects/musicmap-logo.png"
-                width="2000"
-                height="232"
-                alt="MusicMap project logo"
-                loading="lazy"
-              /><span class="art-bottom"
-                >Original project identity · React / MongoDB</span
-              >
-            </div>
-            <div class="card-meta">
-              <span>02 / Full-stack</span><span>2024</span>
-            </div>
-            <h3>MusicMap <span aria-hidden="true">↗</span></h3>
-            <p>
-              A web app for sharing songs and stories at specific locations.
-            </p></a
-          >
-          <a class="project-card" href="./work.html#itara"
-            ><div class="project-art project-screenshot">
-              <img
-                src="./assets/projects/itara-current.webp"
-                width="1270"
-                height="714"
-                alt="Current Itara Studio homepage, featuring the artisan team"
-                loading="lazy"
-              /><span class="art-bottom">Current Itara site · 2026</span>
-            </div>
-            <div class="card-meta">
-              <span>03 / Product · E-commerce</span><span>2018–23</span>
-            </div>
-            <h3>Itara <span aria-hidden="true">↗</span></h3>
-            <p>
-              A Shopify storefront for a nonprofit selling Rwandan artisan
-              products.
-            </p></a
-          >
-        </div>
-      </section>
-
-      <section class="photography-home" aria-labelledby="photo-heading">
-        <div class="home-section-head">
-          <div>
-            <p class="eyebrow">Photography</p>
-            <h2 id="photo-heading">Selected photographs.</h2>
-          </div>
-          <div>
-            <p class="section-description">
-              A few photos from trips and everyday life. The full archive includes 61
-              photographs.
-            </p>
-            <a class="text-link" href="./archive.html"
-              >View all 61 photographs <span aria-hidden="true">↗</span></a
-            >
-          </div>
-        </div>
-        <div class="photo-preview">
-          <a href="./archive.html#frame-15"
-            ><figure>
-              <img
-                srcset="
-                  ./assets/photos/small/frame-15.webp  640w,
-                  ./assets/photos/frame-15.webp       1800w
-                "
-                sizes="(max-width: 700px) 90vw, 33vw"
-                src="./assets/photos/frame-15.webp"
-                width="1800"
-                height="1200"
-                loading="lazy"
-                decoding="async"
-                alt="A red-sailed boat crossing Hong Kong harbour"
-              />
-              <figcaption>
-                <span>Hong Kong harbour</span><span>2025</span>
-              </figcaption>
-            </figure></a
-          ><a href="./archive.html#frame-21"
-            ><figure>
-              <img
-                srcset="
-                  ./assets/photos/small/frame-21.webp  640w,
-                  ./assets/photos/frame-21.webp       1200w
-                "
-                sizes="(max-width: 700px) 90vw, 33vw"
-                src="./assets/photos/frame-21.webp"
-                width="1200"
-                height="1800"
-                loading="lazy"
-                decoding="async"
-                alt="A spaniel framed by white calla lilies"
-              />
-              <figcaption>
-                <span>Spaniel and calla lilies</span><span>2026</span>
-              </figcaption>
-            </figure></a
-          ><a href="./archive.html#frame-09"
-            ><figure>
-              <img
-                srcset="
-                  ./assets/photos/small/frame-09.webp  640w,
-                  ./assets/photos/frame-09.webp       1800w
-                "
-                sizes="(max-width: 700px) 90vw, 33vw"
-                src="./assets/photos/frame-09.webp"
-                width="1800"
-                height="1200"
-                loading="lazy"
-                decoding="async"
-                alt="Long-exposure figures standing along a moonlit shoreline"
-              />
-              <figcaption>
-                <span>Moonlit shoreline</span><span>2024</span>
-              </figcaption>
-            </figure></a
-          >
-        </div>
-      </section>
-      <section class="home-section home-split personal-note">
+      <section class="after-hours" aria-labelledby="outside-heading">
+        <a href="./archive.html#frame-49"><img src="./assets/photos/frame-49.webp" width="1280" height="853" loading="lazy" alt="Confetti above the stage at a wave to earth concert" /></a>
         <div>
-          <p class="eyebrow">About</p>
-          <h2>A bit about me.</h2>
+          <h2 id="outside-heading">Outside of work</h2>
+          <p>I started taking photos in a black-and-white film class at Pomona, where I also played varsity golf. I now shoot with a Ricoh GR III HDF and a Sony Alpha 6700.</p>
+          <nav aria-label="Interests">
+            <a href="./archive.html">Browse my photos ↗</a>
+            <a href="./archive.html?postcard=frame-49#postcard">Make a postcard ↗</a>
+            <a href="./recommendations.html#song-picker" data-listen id="listening">Pick a song ↗</a>
+            <button type="button" data-play hidden>Play a hole of golf ↗</button>
+          </nav>
         </div>
-        <div class="personal-note-copy">
-          <p>
-            I studied computer science at Pomona College, where I played varsity
-            golf and took a black-and-white film photography class. I now live
-            and work in Silicon Valley.
-          </p>
-          <a class="text-link" href="./about.html"
-            >More about me <span aria-hidden="true">↗</span></a
-          >
-        </div>
-      </section>
-      <section class="home-section home-split shelf-preview">
-        <div>
-          <p class="eyebrow">Music &amp; more</p>
-          <h2>Favorites.</h2>
-          <p>Music I like and the cameras I use.</p>
-          <a class="text-link" href="./recommendations.html"
-            >Browse favorites ↗</a
-          >
-        </div>
-        <a class="song-preview" href="./recommendations.html#song-picker">
-          <span class="song-preview-icon" aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 6h2c5 0 9 12 14 12h2M17 14l4 4-4 4M3 18h2c2 0 4-2 6-5M14 8c2-2 3-2 5-2h2M17 2l4 4-4 4" />
-            </svg>
-          </span>
-          <div>
-            <span class="eyebrow">On shuffle</span>
-            <h3>A song for your day.</h3>
-            <p>A random pick from my collection of liked songs.</p>
-            <span class="song-preview-link">Find your next listen <span aria-hidden="true">↗</span></span>
-          </div>
-        </a>
-      </section>
-      <section class="home-section notes-preview">
-        <p class="eyebrow">From the notebook</p>
-        <a href="./notes.html#learning-on-film"
-          ><h2>
-            From film to digital <span aria-hidden="true">↗</span>
-          </h2>
-          <p>
-            Starting with pinhole cameras, medium format, and the darkroom at
-            Pomona.
-          </p></a
-        >
       </section>
     </main>
-
-    <!-- SHARED FOOTER -->
-    <footer class="site-footer" id="contact">
-      <div class="footer-top">
-        <div>
-          <p class="eyebrow">Contact</p>
-          <h2>Get in touch.</h2>
-        </div>
-        <div class="footer-contact">
-          <a class="contact-link" href="mailto:davidmwong2021@gmail.com"
-            >Email me <span aria-hidden="true">↗</span></a
-          >
-          <div class="contact-copy">
-            <span>davidmwong2021@gmail.com</span
-            ><button type="button" data-copy-email hidden>Copy email</button>
-          </div>
-          <p
-            class="contact-copy-status"
-            role="status"
-            aria-atomic="true"
-            data-copy-email-status
-          ></p>
-          <p>You can also find me on LinkedIn, GitHub, and Instagram.</p>
+    <dialog class="sheet" id="pairing" aria-labelledby="pair-title">
+      <header><h2 id="pair-title">A song for this frame</h2><button type="button" aria-label="Close song pairing" data-dismiss>×</button></header>
+      <figure class="pair-photo"><img width="640" height="427" alt="" /><figcaption></figcaption></figure>
+      <div data-song-picker hidden>
+        <div class="song-result" data-song-result></div>
+        <p class="song-picker-status" role="status" data-picker-status></p>
+        <div class="sheet-actions">
+          <button type="button" data-pick-song>Pick a song</button>
+          <a href="./archive.html?postcard=frame-66#postcard" data-send-frame>Make a postcard ↗</a>
         </div>
       </div>
-      <div class="footer-bottom">
-        <a class="wordmark" href="./index.html"
-          >David Wong<span class="brand-dot">.</span></a
-        >
-        <p>Silicon Valley, CA · <span data-year>2026</span></p>
-        <nav aria-label="Social links">
-          <a
-            href="https://www.linkedin.com/in/davidwongg/"
-            target="_blank"
-            rel="noreferrer"
-            >LinkedIn ↗</a
-          ><a
-            href="https://github.com/dmwong25"
-            target="_blank"
-            rel="noreferrer"
-            >GitHub ↗</a
-          ><a
-            href="https://www.instagram.com/davidwong.25/"
-            target="_blank"
-            rel="noreferrer"
-            >Instagram ↗</a
-          >
-          <a
-            href="https://www.instagram.com/dwong.pics/"
-            target="_blank"
-            rel="noreferrer"
-            >Photography Instagram ↗</a
-          >
-        </nav>
-        <a href="#main">Back to top ↑</a>
+    </dialog>
+    <dialog class="sheet" id="golf" aria-labelledby="golf-title">
+      <header><h2 id="golf-title">One short putt</h2><button type="button" aria-label="Close golf" data-dismiss>×</button></header>
+      <p>Tap the green to aim or use the sliders. Can you sink it in two?</p>
+      <svg class="green" viewBox="0 0 500 230" role="img" aria-label="The ball starts at the lower left. Aim for the cup at the upper right.">
+        <rect width="500" height="230" fill="#b5cbb7"/>
+        <path d="M-25 97Q-10 15 114 33T324 22T525 -3V241H-25Z" fill="#a7bfa9"/>
+        <path d="M-28 186Q-5 74 112 72T294 53T516 24V230H-28Z" fill="#92b4a0"/>
+        <path d="M-50 140Q19 60 130 57T309 33T555 18M0 119Q14 54 127 46T304 29T516 11" stroke="#fff" stroke-opacity=".33" fill="none" />
+        <line data-aim stroke="#213d39" stroke-width="2" stroke-dasharray="4 5"/>
+        <circle data-target fill="none" r="7" stroke="#213d39" stroke-width="1.8"/>
+        <g data-cup><ellipse ry="7" rx="12" fill="#14342e"/><path d="M0 0v-56" stroke="#fefefa" stroke-width="2"/><path d="M1-56 33-45 1-34Z" fill="#a94332"/></g>
+        <circle data-ball r="7" fill="white" stroke="#2c5149" stroke-width="1"/>
+      </svg>
+      <p role="status" data-score></p>
+      <div class="sliders">
+        <label>Angle <output data-degrees></output><input aria-label="Angle" type="range" min="-180" max="180" value="-10" /></label>
+        <label>Power <output data-power></output><input aria-label="Power" type="range" min="1" max="100" value="48" /></label>
+      </div>
+      <div class="sheet-actions">
+        <button data-putt type="button">Putt</button>
+        <button data-reset type="button">Restart</button>
+      </div>
+    </dialog>
+
+    <!-- SHARED FOOTER -->
+    <footer class="colophon" id="contact">
+      <div class="folio-width">
+        <div class="contact-line">
+          <div>
+            <h2>Get in <em>touch</em></h2>
+            <p class="folio-label">Silicon Valley, CA <span data-local-clock></span></p>
+          </div>
+          <div class="footer-contact">
+            <a href="mailto:davidmwong2021@gmail.com">davidmwong2021@gmail.com ↗</a>
+            <button type="button" data-copy-email hidden>Copy email</button>
+            <p role="status" data-copy-email-status></p>
+          </div>
+        </div>
+        <div class="credits">
+          <a href="./index.html">© David Wong <span data-year>2026</span></a>
+          <nav aria-label="Social links">
+            <a href="https://www.linkedin.com/in/davidwongg/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+            <a href="https://github.com/dmwong25" target="_blank" rel="noreferrer">GitHub ↗</a>
+            <a href="https://www.instagram.com/davidwong.25/" target="_blank" rel="noreferrer">Instagram ↗</a>
+            <a href="https://www.instagram.com/dwong.pics/" target="_blank" rel="noreferrer">Photo Instagram ↗</a>
+          </nav>
+          <a href="#main">Back to top ↑</a>
+        </div>
       </div>
     </footer>
     <!-- END SHARED FOOTER -->

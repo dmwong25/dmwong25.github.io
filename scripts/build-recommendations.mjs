@@ -18,8 +18,8 @@ const categories = [...new Set(picks.map((pick) => pick.category))].sort(
   (a, b) => order.indexOf(a) - order.indexOf(b),
 );
 const labels = {
-  Songs: "Song favorites",
-  Artists: "Artists I like",
+  Songs: "Favorite songs",
+  Artists: "Artists",
   Cameras: "What I shoot with",
 };
 const ids = new Set();
@@ -40,25 +40,38 @@ for (const pick of picks) {
       "Cover images must use HTTPS",
     );
 }
-const output = categories
-  .map(
-    (category) =>
-      `<section class="recommendation-group" id="${escape(category.toLowerCase())}" data-category="${escape(category.toLowerCase())}" aria-label="${escape(category)}"><div class="collection-heading"><h2>${escape(labels[category] || category)}</h2><span class="mono">${picks.filter((p) => p.category === category).length} ${picks.filter((p) => p.category === category).length === 1 ? "entry" : "entries"}</span></div><div class="recommendation-grid">${picks
-        .filter((pick) => pick.category === category)
-        .map(
-          (pick, index) =>
-            `<article class="recommendation-card" id="${escape(pick.id)}"><div class="recommendation-art" aria-hidden="true"><span class="mono">${String(index + 1).padStart(2, "0")} / ${escape(category)}</span>${pick.cover ? `<img class="recommendation-cover${pick.art === "camera" ? " camera-product" : ""}" src="${escape(pick.cover)}" width="640" height="640" alt="" loading="lazy" />` : pick.art === "camera" ? `<div class="camera-drawing"><span></span></div>` : `<div class="record-disc"><span>dw</span></div>`}</div><div class="recommendation-copy"><p class="eyebrow">${escape(pick.detail || category)}</p><h3>${escape(pick.title)}</h3>${pick.note ? `<p>${escape(pick.note)}</p>` : ""}<a class="text-link" href="${escape(pick.url)}" target="_blank" rel="noreferrer">${escape(pick.linkLabel || "Explore")} ↗</a></div></article>`,
-        )
-        .join("")}</div></section>`,
-  )
-  .join("\n");
+function entry(pick, index) {
+  const cover = pick.cover
+    ? `<img src="${escape(pick.cover)}" width="640" height="640" alt="" loading="lazy" />`
+    : "";
+  const number = String(index + 1).padStart(2, "0");
+  const track = pick.category === "Songs";
+  const camera = pick.category === "Cameras";
+  return `              <a id="${escape(pick.id)}" class="pick" href="${escape(pick.url)}" target="_blank" rel="noreferrer">
+                ${track ? `<span class="folio-label">${number}</span>` : ""}
+                <span class="pick-art">${cover}</span>
+                <span class="pick-title">${escape(pick.title)}</span>
+                ${track ? `<span class="byline">${escape(pick.detail)}</span>` : ""}
+                ${pick.note ? `<span class="byline">${escape(pick.note)}</span>` : ""}
+                <span class="pick-link">${camera ? escape(pick.linkLabel) : '<span class="sr-only">Listen</span>'} ↗</span>
+              </a>`.replace(/^ +\n/gm, "");
+}
+const output = categories.map((category) => {
+  const items = picks.filter((pick) => pick.category === category);
+  return `          <section class="pick-group" id="${escape(category.toLowerCase())}" aria-label="${escape(category)}">
+            <h2>${escape(labels[category] || category)}</h2>
+            <div class="picks">
+${items.map(entry).join("\n")}
+            </div>
+          </section>`;
+}).join("\n");
 const file = new URL("recommendations.html", root);
 const html = readFileSync(file, "utf8");
 writeFileSync(
   file,
   html.replace(
     /<!-- PICKS START -->[\s\S]*?<!-- PICKS END -->/,
-    `<!-- PICKS START -->\n${output}\n<!-- PICKS END -->`,
+    `<!-- PICKS START -->\n${output}\n        <!-- PICKS END -->`,
   ),
 );
 console.log(

@@ -13,6 +13,9 @@ const pages = [
   "404.html",
 ];
 let checked = 0;
+const home = readFileSync(new URL("index.html", root), "utf8");
+const footer = (html) => html.match(/<!-- SHARED FOOTER -->[\s\S]*?<!-- END SHARED FOOTER -->/)?.[0];
+assert(footer(home), "Home has the shared contact section");
 for (const page of pages) {
   const file = new URL(page, root);
   const html = readFileSync(file, "utf8");
@@ -23,14 +26,26 @@ for (const page of pages) {
   );
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
   assert.equal(new Set(ids).size, ids.length, `${page}: no duplicate IDs`);
+  if (page !== "404.html") {
+    assert.equal(footer(html), footer(home), `${page}: shared contact links and actions`);
+  }
+  for (const match of html.matchAll(/\baria-(?:controls|labelledby|describedby)="([^"]+)"/g)) {
+    for (const id of match[1].split(/\s+/)) {
+      assert(ids.includes(id), `${page}: missing accessible target ${id}`);
+    }
+  }
   for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     if (/^(https?:|mailto:|data:)/.test(match[1])) continue;
     const target = match[1].startsWith("/")
       ? new URL(match[1].slice(1) || "index.html", root)
       : new URL(match[1], file);
+    const frame = target.searchParams.get("postcard");
     const fragment = target.hash.slice(1);
     target.hash = "";
     assert(existsSync(target), `${page}: missing ${match[1]}`);
+    if (frame) {
+      assert(readFileSync(target, "utf8").includes(`id="${frame}"`), `${page}: missing postcard photograph ${frame}`);
+    }
     if (fragment) {
       assert(
         readFileSync(target, "utf8").includes(`id="${fragment}"`),
@@ -75,6 +90,33 @@ assert.equal(
   photoIds.length,
   "Every gallery photograph has a stable frame ID",
 );
+const captions = [...archive.matchAll(/<span>Frame (\d+)<\/span/g)].map(match => match[1]);
+const featured = [...archive.matchAll(/data-feature="(frame-\d+)"/g)].map(match => match[1]);
+assert(featured.length >= 2, "The featured sequence needs at least two photographs");
+assert.equal(new Set(featured).size, featured.length, "Featured photographs are distinct");
+for (const id of featured) {
+  assert(photoIds.includes(id), `Featured photograph ${id} belongs to the approved archive`);
+}
+assert(archive.includes(`href="./assets/photos/${featured[0]}.webp" data-feature-open`),
+  "The original featured image is available without JavaScript");
+assert.deepEqual(
+  captions,
+  photoIds.map((_, i) => String(i + 1).padStart(2, "0")),
+  "Frame labels should follow the displayed order independently of photo IDs",
+);
+const about = readFileSync(new URL("about.html", root), "utf8");
+const album = about.match(/<figure[^>]*data-album[\s\S]*?<\/figure>/)?.[0];
+assert(album && album.includes("frame-23.webp"), "About opens with the approved portrait");
+assert.equal(
+  (album.match(/<button\b/g) || []).length,
+  (album.match(/<img\b[^>]+data-date=/g) || []).length,
+  "Every album choice has a dated photograph",
+);
+const picks = JSON.parse(readFileSync(new URL("content/recommendations.json", root), "utf8"));
+const favorites = readFileSync(new URL("recommendations.html", root), "utf8");
+for (const pick of picks) {
+  assert(favorites.includes(`id="${pick.id}"`), `Rebuild Favorites to include ${pick.id}`);
+}
 // Preserve retained frame IDs. Frames 29 and 32 were retired in David's photo review.
 for (let frame = 1; frame <= 35; frame++) {
   if ([23, 29, 32].includes(frame)) continue;

@@ -87,8 +87,7 @@ const picker =
   document.querySelector("[data-song-picker]");
 if (picker) {
   picker.hidden = false;
-  const pickerNav = document.querySelector("[data-picker-nav]");
-  if (pickerNav) pickerNav.hidden = false;
+  const musicCard = picker.querySelector("[data-music-card]");
   const button = picker.querySelector("[data-pick-song]");
   const status = picker.querySelector("[data-picker-status]");
   const result = picker.querySelector("[data-song-result]");
@@ -103,7 +102,8 @@ if (picker) {
     return anchor;
   };
   button.addEventListener("click", async () => {
-    button.disabled = true;
+    if (button.getAttribute("aria-disabled") === "true") return;
+    button.setAttribute("aria-disabled", "true");
     try {
       if (!draw) {
         status.textContent = "Opening my song collection…";
@@ -146,6 +146,13 @@ if (picker) {
       listen.className = "text-link";
       copy.append(heading, artists, listen);
       result.replaceChildren(artwork, copy);
+      if (musicCard) {
+        const card = new URL(musicCard.href);
+        card.searchParams.set("song", track.url.split("/").at(-1));
+        musicCard.href = card;
+        musicCard.hidden = false;
+      }
+      picker.dispatchEvent(new CustomEvent("song:draw", { detail: track }));
       button.textContent = "Pick another song ↻";
       status.replaceChildren();
       const announcement = document.createElement("span");
@@ -159,7 +166,7 @@ if (picker) {
       status.textContent = "The songs couldn’t load. Please try again.";
       button.textContent = "Try again ↻";
     } finally {
-      button.disabled = false;
+      button.removeAttribute("aria-disabled");
     }
   });
 }
