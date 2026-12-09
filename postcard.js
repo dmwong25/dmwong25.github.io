@@ -3,6 +3,10 @@ import { loadSongLibrary } from "./song-picker.js";
 const editor = document.querySelector("[data-postcard-editor]");
 const form = document.querySelector("[data-postcard-form]");
 const select = form.elements.photograph;
+const trackSelect = form.elements.track;
+const copyCard = form.querySelector("[data-copy-card]");
+const cardLink = form.querySelector("[data-card-link]");
+const cardFallback = form.querySelector("[data-card-fallback]");
 const preview = document.querySelector("[data-postcard-preview]");
 const caption = document.querySelector("[data-postcard-caption]");
 const readable = document.querySelector("[data-postcard-readable]");
@@ -22,6 +26,8 @@ const paperColors = {
   sage: { paper: "#e1e8e2", ink: "#294c40", line: "#97ada2" },
 };
 const featured = new Map([
+  ["frame-56", "On the rocks"],
+  ["frame-67", "After dark"],
   ["frame-66", "Lifeguard tower"],
   ["frame-24", "Mountain lake"],
   ["frame-05", "Los Angeles"],
@@ -51,7 +57,10 @@ if (featuredGroup) select.append(featuredGroup);
 for (const [name, group] of groups) {
   if (name !== "Featured photos") select.append(group);
 }
-const linkedPhoto = new URLSearchParams(location.search).get("postcard");
+const params = new URLSearchParams(location.search);
+const linkedPhoto = params.get("postcard");
+const paper = params.get("paper");
+if (Object.hasOwn(paperColors, paper)) form.elements.paper.value = paper;
 if (photos.has(linkedPhoto)) select.value = linkedPhoto;
 else if (photos.has("frame-17")) select.value = "frame-17";
 
@@ -191,6 +200,7 @@ function renderPreview() {
 
 function clearExports() {
   revision++;
+  cardFallback.hidden = true;
   exportLinks.hidden = true;
   status.textContent = "";
   for (const link of downloads) {
@@ -244,6 +254,29 @@ function exportSide(card, face) {
 }
 
 select.addEventListener("change", () => choosePhoto(select.value));
+function sharedURL() {
+  const url = new URL("./archive.html", document.baseURI);
+  url.searchParams.set("postcard", select.value);
+  url.searchParams.set("paper", form.elements.paper.value);
+  if (song && form.elements.includeSong.checked) url.searchParams.set("song", trackSelect.value);
+  url.hash = "postcard";
+  return url.href;
+}
+copyCard.addEventListener("click", async () => {
+  if (loadingSong) return;
+  const url = sharedURL();
+  try {
+    await navigator.clipboard.writeText(url);
+    if (url === sharedURL()) status.textContent = "Link copied.";
+  } catch {
+    if (url !== sharedURL()) return;
+    cardLink.value = url;
+    cardFallback.hidden = false;
+    cardLink.focus();
+    cardLink.select();
+    status.textContent = "Link selected. Copy to share.";
+  }
+});
 retry.addEventListener("click", loadPhoto);
 document.addEventListener("postcard:select", (event) => choosePhoto(event.detail));
 for (const button of sideButtons) {
@@ -294,25 +327,58 @@ renderPreview();
 editor.hidden = false;
 observer.observe(editor);
 
-// Only songs from the site's collection can appear on a linked card.
-const songId = new URLSearchParams(location.search).get("song");
-if (photos.has(linkedPhoto) && songId && /^[a-zA-Z0-9]+$/.test(songId)) {
+// The four original folio tracks remain valid even if they leave the shuffle library.
+async function loadChoices() {
+  const songId = photos.has(linkedPhoto) ? params.get("song") : null;
   const feedback = document.querySelector("[data-song-loading]");
-  feedback.textContent = "Loading the song…";
-  loadingSong = true;
+  loadingSong = Boolean(songId);
+  if (loadingSong) feedback.textContent = "Loading the song…";
+  copyCard.disabled = loadingSong;
+  trackSelect.disabled = true;
   renderPreview();
   try {
-    const tracks = await loadSongLibrary();
-    const track = tracks.find(item => item.url.endsWith("/" + songId));
-    if (!track) throw new Error("Unknown track");
-    song = `${track.title} · ${track.artists.map(a => a.name).join(", ")}`;
-    document.querySelector("[data-song-credit]").textContent = song;
-    document.querySelector(".postcard-song").hidden = false;
+    const [picks, tracks] = await Promise.all([
+      fetch("./content/recommendations.json", { signal: AbortSignal.timeout(8000) })
+        .then(response => response.json()).catch(() => []),
+      loadSongLibrary().catch(() => []),
+    ]);
+    const choices = new Map();
+    for (const pick of picks) {
+      if (pick.category === "Songs") choices.set(pick.id, `${pick.title} · ${pick.detail}`);
+    }
+    for (const track of tracks) {
+      choices.set(track.url.split("/").at(-1), `${track.title} · ${track.artists.map(a => a.name).join(", ")}`);
+    }
+    if (!choices.size) throw new Error("No music available");
+    for (const [id, title] of choices) trackSelect.add(new Option(title, id));
+    trackSelect.disabled = false;
+    const setSong = () => {
+      song = choices.get(trackSelect.value) || "";
+      const listen = form.querySelector("[data-listen-card]");
+      listen.hidden = !song;
+      if (song) listen.href = "https://open.spotify.com/track/" + encodeURIComponent(trackSelect.value);
+      else listen.removeAttribute("href");
+      document.querySelector("[data-song-credit]").textContent = song;
+      document.querySelector(".postcard-song").hidden = !song;
+      form.elements.includeSong.checked = true;
+    };
+    trackSelect.addEventListener("change", () => {
+      clearExports();
+      setSong();
+      feedback.textContent = "";
+      if (song) side = "back";
+      renderPreview();
+    });
+    if (songId && !choices.has(songId)) throw new Error("Unknown track");
+    if (songId) trackSelect.value = songId;
+    setSong();
     feedback.textContent = "";
   } catch {
     feedback.textContent = "The song couldn’t load. You can still make a photo postcard.";
   } finally {
     loadingSong = false;
+    copyCard.disabled = false;
     renderPreview();
   }
 }
+loadChoices();

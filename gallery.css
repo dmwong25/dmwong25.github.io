@@ -222,6 +222,7 @@
 .archive-status { gap: 0 20px; min-height: 60px; padding-block: 4px; }
 .archive-status [data-save-note] { margin-left: auto; font: 13px var(--font-sans); }
 .archive-status button { font-size: 13px; text-decoration: underline; }
+[data-applied-filters] { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; overflow-wrap: anywhere; }
 .index-description { display: none; }
 .as-index .photo-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
 .as-index .photo-item { display: grid; grid-template-columns: 1fr auto; align-items: center; padding-block: 14px; padding-right: 7%; border-top: 1px solid var(--line); gap: 4%; }

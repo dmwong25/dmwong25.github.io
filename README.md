@@ -6,6 +6,8 @@ The portfolio uses David’s photographs, project work, and music collection. Al
 
 Run `node server.mjs` and open `http://127.0.0.1:4173/`. Run `npm run check` to verify links, anchors, image dimensions, gallery inventory, shuffle behavior, putting rules, and the preview server.
 
+For browser tests, use Node.js 20 or later. Run `npm ci` and `npx playwright install chromium` once, then run `npm run check:ux`. To use an installed Chromium browser, set `CHROME_EXECUTABLE_PATH` to its executable path. The suite starts its own preview server and checks navigation, saved photos, song recovery and postcard sharing at desktop and phone widths. See [the project workflow](AGENTS.md) for UX passes.
+
 ## Structure
 
 - `index.html` opens with six photographs. Buttons, arrow keys, and swipes change frames. Update the sequence in `portfolio.js` and keep the first image in the HTML for immediate loading.
@@ -18,6 +20,8 @@ Run `node server.mjs` and open `http://127.0.0.1:4173/`. Run `npm run check` to 
 Keep shared headers and footers in sync across pages. The mobile menu collapses when JavaScript is available. Core links and the gallery remain usable without it. Base styles live in `styles.css`. The song artwork and editor use `theme.css`. The cover and masthead use `portfolio.css`. Page layouts and the footer use `interiors.css`. Gallery views and the photo viewer use `gallery.css`.
 
 `site.js` handles shared navigation, the album, project index, notes, and email copying. `gallery.js` handles the filmstrip, archive and viewer. Gallery links use stable photo IDs even when the display order changes. Visitors can pair a homepage photo with a song or start a concert postcard with their latest pick on Favorites. The postcard URL carries a frame ID and optional public track ID. The editor resolves them against the gallery and local song collection before showing a printable song credit. Recipient and message text stay in the visitor’s browser. The optional putting game uses `putting.js` for aiming and shot calculations.
+
+Previously shared Home links with `?print=…&song=…#postcard` open the Photos editor. Copy link shares the photo, paper color and optional song. Prepare downloads creates two 1440 × 1008 PNGs. Only the message side includes the recipient and note.
 
 ## Recommendations and notes
 

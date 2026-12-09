@@ -47,3 +47,9 @@ Verified the gallery working copy against the pre-gallery snapshot on codex/port
 - Desktop, 390px and 320px checks found the harbour, title and controls legible. The grid and contact sheet crop previews into consistent shapes. The viewer fits the complete picture. The index shows uncropped thumbnails and descriptions.
 - The gallery keyboard regression passed opening, advancing, closing and restoring focus, with no console or page errors. Under reduced motion, a simulated failed shoreline request retained the previous selection and selecting the bamboo frame recovered. Removing the only saved photo in the filtered viewer returned to the empty selection. A concert postcard opened with Frame 25 selected.
 - A pointer drag advanced the opening frame without opening the viewer. Pausing kept the frame still for longer than the six-second interval. A physical touch screen and the exact timing of pausing during a stalled decode were not tested. No changes deployed.
+
+## Integration with the published portfolio
+
+The redesigned editor accepts the previous homepage's photo and song links, including two featured songs outside the shuffle collection. It exports the photograph and message as separate 1440 × 1008 PNG files. Copy link omits the recipient and message. The TestFlight link sits above the Jimoa poster.
+
+The integrated browser suite passed at 1440, 390 and 320 pixels in Edge using the locally available Playwright installation. It covered gallery selection, Back and focus restoration, saved-filter recovery, song retry, both downloads, shared links and the Listen link. Navigation without JavaScript passed at 320 pixels with reduced motion. The TestFlight link received pointer input above the poster at desktop and 390 pixels without horizontal overflow. Phone widths used browser emulation.

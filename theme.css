@@ -199,7 +199,7 @@ html:has(#postcard:target, #photo-archive:target, #postcard-photo:target) {
   font-size: 14px;
 }
 .postcard label span,
-#postcard-hint {
+#postcard-hint, #postcard-privacy {
   color: var(--ink-soft);
 }
 .postcard select,
@@ -245,8 +245,9 @@ html:has(#postcard:target, #photo-archive:target, #postcard-photo:target) {
 .postcard-paper-options input {
   accent-color: var(--ink);
 }
-#postcard-hint {
+#postcard-hint, #postcard-privacy {
   margin-top: 8px;
+  margin-bottom: 16px;
   font-size: 13px;
 }
 .postcard-status {

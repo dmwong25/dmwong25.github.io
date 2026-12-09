@@ -2,6 +2,15 @@ import "./song-picker.js";
 import { aimAt, putt } from "./putting.js";
 
 const $ = selector => document.querySelector(selector);
+// Older public links opened the card on Home. Only forward public IDs.
+const incoming = new URLSearchParams(location.search);
+if (location.hash === "#postcard" && /^frame-\d+$/.test(incoming.get("print"))) {
+  const editor = new URL("./archive.html", location.href);
+  editor.searchParams.set("postcard", incoming.get("print"));
+  if (incoming.has("song")) editor.searchParams.set("song", incoming.get("song"));
+  editor.hash = "postcard";
+  location.replace(editor);
+}
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 if (!reduceMotion.matches && "IntersectionObserver" in window) {
   const reveal = new IntersectionObserver(entries => {
@@ -80,6 +89,17 @@ async function advance(direction) {
   transition.onfinish = () => previous.remove();
 }
 counter.hidden = false;
+caption.addEventListener("click", event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  history.replaceState({ ...history.state, selectedPrint: caption.hash }, "");
+});
+window.addEventListener("pageshow", async () => {
+  const index = frames.findIndex(([id]) => "#frame-" + id === history.state?.selectedPrint);
+  if (index < 0) return;
+  if (index !== current) await advance(index - requested);
+  caption.focus({ preventScroll: true });
+  history.replaceState({ ...history.state, selectedPrint: null }, "");
+});
 for (const button of cover.querySelectorAll("[data-step]")) {
   button.hidden = false;
   button.addEventListener("click", () => advance(Number(button.dataset.step)));

@@ -10,6 +10,8 @@ const types = {
   ".json": "application/json; charset=utf-8",
   ".png": "image/png",
   ".svg": "image/svg+xml",
+  ".ttf": "font/ttf",
+  ".woff2": "font/woff2",
   ".webp": "image/webp",
 };
 
@@ -60,7 +62,7 @@ export function createPreviewServer({ root = process.cwd() } = {}) {
     try {
       resolvedFile = resolveFile(filePath);
     } catch {
-      if (!request.headers.accept?.includes("text/html")) {
+      if (!request.headers.accept?.includes("text/html") || !["", ".html"].includes(extname(pathname))) {
         return fail(404, "Not found");
       }
       try {

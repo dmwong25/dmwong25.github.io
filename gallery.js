@@ -24,6 +24,7 @@ const subjectFilter = document.querySelector("[data-subject-filter]");
 const emptyGallery = document.querySelector("[data-gallery-empty]");
 const resetGalleryButtons = document.querySelectorAll("[data-gallery-reset]");
 const clearFilters = document.querySelector("[data-clear-filters]");
+const appliedFilters = document.querySelector("[data-applied-filters]");
 const savedFilter = document.querySelector("[data-saved-filter]");
 const savedCount = document.querySelector("[data-saved-count]");
 const saveNote = document.querySelector("[data-save-note]");
@@ -85,8 +86,14 @@ const filterPhotos = (year) => {
   if (galleryCount)
     galleryCount.textContent = `${visibleItems.length} ${visibleItems.length === 1 ? "photograph" : "photographs"}`;
   if (emptyGallery) emptyGallery.hidden = visibleItems.length !== 0;
-  if (clearFilters)
-    clearFilters.hidden = year === "all" && subject === "all" && !savedOnly && !terms.length;
+  const criteria = [
+    year !== "all" && year,
+    subject !== "all" && subjectFilter.selectedOptions[0].textContent,
+    savedOnly && "Saved photos",
+    photoSearch.value.trim(),
+  ].filter(Boolean);
+  appliedFilters.hidden = !criteria.length;
+  appliedFilters.querySelector("span").textContent = criteria.join(" · ");
   updateSavedControls();
 };
 function toggleSave(figure) {
@@ -116,7 +123,7 @@ photoFigures.forEach((figure) => {
     '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>';
   button.addEventListener("click", () => {
     toggleSave(figure);
-    if (figure.hidden) savedFilter?.focus();
+    if (figure.hidden) clearFilters.focus();
   });
   figure.append(button);
   saveButtons.set(figure.id, button);
@@ -153,6 +160,8 @@ const revealLinkedPhoto = () => {
     filterPhotos("all");
   }
   target.scrollIntoView({ block: "start", behavior: "instant" });
+  const link = target.querySelector("[data-gallery-item]");
+  if (!lightbox.open) link.click();
 };
 window.addEventListener("hashchange", revealLinkedPhoto);
 if (location.hash) requestAnimationFrame(revealLinkedPhoto);
@@ -527,7 +536,7 @@ if (galleryItems.length && lightbox) {
     image.removeAttribute("src");
     magnify(false);
     if (viewing === featuredItems && selection !== activeIndex) selectFeature(activeIndex);
-    if (opener?.closest("figure")?.hidden || opener?.disabled) savedFilter.focus();
+    if (opener?.closest("figure")?.hidden || opener?.disabled) clearFilters.focus();
     else opener?.focus({ preventScroll: true });
   });
   lightbox.addEventListener("keydown", (event) => {

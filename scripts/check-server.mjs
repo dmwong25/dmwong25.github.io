@@ -16,7 +16,7 @@ assert.ok(
   "A sibling directory sharing the root prefix must not be served",
 );
 
-const read = (port, path, headers) =>
+const read = (port, path, headers = {}) =>
   new Promise((resolveRequest, reject) => {
     const req = request({ hostname: "127.0.0.1", port, path, headers }, (response) => {
       const chunks = [];
@@ -51,13 +51,17 @@ try {
     404,
   );
   assert.equal((await read(port, "/assets")).status, 404);
-  const missingPage = await read(port, "/nested/missing-page", { accept: "text/html" });
-  assert.equal(missingPage.status, 404);
-  assert.match(missingPage.headers["content-type"], /^text\/html/);
-  assert.match(missingPage.body, /<title>Page not found/);
-  const missingAsset = await read(port, "/missing-script.js", { accept: "*/*" });
-  assert.equal(missingAsset.status, 404);
-  assert.match(missingAsset.headers["content-type"], /^text\/plain/);
+  const navigation = { Accept: "text/html" };
+  for (const path of ["/old/projects/drawing.html", "/old/notes/", "/nested/missing-page"]) {
+    const missing = await read(port, path, navigation);
+    assert.equal(missing.status, 404);
+    assert.match(missing.headers["content-type"], /^text\/html/);
+    assert.match(missing.body, /<title>Page not found/);
+    assert.match(missing.body, /<h1\b[^>]*>Lost <em>the link\?<\/em><\/h1>/);
+  }
+  const missingImage = await read(port, "/absent.webp", navigation);
+  assert.equal(missingImage.status, 404);
+  assert.match(missingImage.headers["content-type"], /^text\/plain/);
   for (const path of ["/%", "/%C0%AF", "/%00"]) {
     assert.equal(
       (await read(port, path)).status,

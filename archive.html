@@ -144,7 +144,10 @@
           </div>
           <div class="archive-status">
             <p data-gallery-count role="status">61 photographs</p>
-            <button type="button" data-gallery-reset data-clear-filters hidden>Clear filters</button>
+            <div data-applied-filters hidden>
+              <span></span>
+              <button type="button" data-gallery-reset data-clear-filters>Clear filters</button>
+            </div>
             <p data-save-note>Saved photos stay in this browser.</p>
           </div>
         </div>
@@ -1350,15 +1353,25 @@
             <label for="postcard-note">Message <span>(optional)</span></label>
             <textarea id="postcard-note" name="note" rows="3" maxlength="180" aria-describedby="postcard-hint"></textarea>
             <p id="postcard-hint">Up to 180 characters.</p>
+            <label for="postcard-track">Song <span>(optional)</span></label>
+            <select id="postcard-track" name="track">
+              <option value="">No song</option>
+            </select>
             <label class="postcard-song" hidden>
               <input type="checkbox" name="includeSong" checked />
               <span>Print on the back <strong data-song-credit></strong></span>
             </label>
+            <a class="text-link" data-listen-card target="_blank" rel="noreferrer" hidden>Listen to this song ↗</a>
             <p class="postcard-status" role="status" data-song-loading></p>
             <div class="postcard-form-actions">
               <button class="postcard-review" type="button" data-postcard-review>Preview message <span aria-hidden="true">↑</span></button>
               <button type="submit">Prepare downloads</button>
+              <button type="button" class="postcard-retry" data-copy-card>Copy link</button>
             </div>
+            <p id="postcard-privacy">Links include the photo, paper color and optional song. Your message and recipient stay private.</p>
+            <label hidden data-card-fallback>Postcard link
+              <input type="text" readonly data-card-link />
+            </label>
             <p class="postcard-status" role="status" data-postcard-status></p>
             <div class="postcard-links" data-postcard-export hidden>
               <a class="text-link" data-postcard-download="front" download="david-wong-postcard-photo.png">Save photo side <span aria-hidden="true">↓</span></a>
