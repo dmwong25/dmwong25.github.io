@@ -1,6 +1,6 @@
 # David Wong’s personal site
 
-The portfolio uses David’s photographs, project work, and music collection. All six pages are static and run without a deployment build.
+The portfolio uses David’s photographs, project work, and music collection. All seven main pages are static and run without a deployment build.
 
 ## Preview and check
 
@@ -11,8 +11,9 @@ For browser tests, use Node.js 20 or later. Run `npm ci` and `npx playwright ins
 ## Structure
 
 - `index.html` opens with six photographs. Buttons, arrow keys, and swipes change frames. Update the sequence in `portfolio.js` and keep the first image in the HTML for immediate loading.
-- `work.html` pairs a project index with five linked entries. See `assets/projects/README.md` for image provenance.
-- `archive.html` opens with eight selected photographs. Below them, the grid, contact sheet and index share the same filters and saves. The random photo button draws from the current results.
+- `work.html` pairs a project index with five linked entries. The Jimoa entry includes the original app preview and a TestFlight link. See `assets/projects/README.md` for image provenance.
+- Photos opens the fullscreen map at `stories.html#map`. A bare `archive.html` bookmark also opens the map when JavaScript is available. All photos opens the gallery at `archive.html#photo-archive`. Use `archive.html#main` for the featured reel. Direct frame and postcard links retain their destinations.
+- `stories.html` links travel stories, a world atlas and the postcard editor. Each story has an optional song. Use `#stories/15` or `#map/hong-kong/15` for a specific frame. The gallery viewer links mapped frames to the same place.
 - `about.html` includes a three-photo album and expandable experience, education and credential entries.
 - `notes.html` lets visitors compare a digital photo in color and grayscale and flip a sample postcard.
 - `recommendations.html` includes selections generated from `content/recommendations.json`.
@@ -32,6 +33,39 @@ Use sentence case throughout navigation, headings, and labels, while preserving 
 Add notes directly to `notes.html`, using stable article IDs and a homepage link when an entry should be featured. The first entry is based on the existing biography's film-class details. Add personal observations in David's own words.
 
 ## Photography
+
+### Travel atlas
+
+Edit `places` in `photo-stories.js` to add a city or region. Use its public center, a stable slug, the years visited and approved archive frame IDs. A stop with no featured photos has `frames: [], album: true`. Put every featured frame into one story and one place, using its existing image description, month, display number and width. Run `npm run check` to catch mismatches. Avoid exact camera locations, home addresses and unverified stopovers.
+
+For one map-only photograph, keep the empty frame list and add its year and image description to `atlas-covers.js` using the place slug. Export metadata-free WebP files at `assets/atlas/covers/SLUG.webp` and `assets/atlas/covers/small/SLUG.webp`. The latter is a thumbnail for the map pin. Opening the photo shows the full composition in a dialog. Map photos leave gallery frame numbers and stories intact. When filtering to a different year, the place stays on the map with an open circle if it was visited that year. Keep source filenames, timestamps, GPS and album review notes outside the site.
+
+An existing gallery photo without a story can serve as a cover by setting `frame` in its cover entry. The map then opens the gallery, and the gallery caption links back to the pin. No separate WebP exports are needed for that stop.
+
+The fullscreen map uses an equirectangular projection. It wraps at the antimeridian and starts over the Pacific. Search by place or country, select a year, or choose a print. Map this story links the frames in photo order. Those dotted lines describe a sequence of photos, with no claim about the actual route. Try `#map/hakone/70/trip`. Close a place panel with Escape or its close button. The map accepts drag, wheel, pinch and keyboard input.
+
+Coastlines, borders and geographic labels are derived from [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) public domain data. The flat overview, intermediate map and 16 × 8 detail tiles ship with the site. Only detail tiles inside the current view are requested. There is no location permission, map API or external tile service.
+
+The region filter and shading follow the visible stops. The US counts once in the countries and regions menu and is shaded by visited state. For a state-only stop, use the state name and set `region` to `"United States"`. For a city, use `"State, US"`. When adding or removing a state or country, rebuild just the outlines with `node scripts/build-atlas-regions.mjs PATH_TO_INPUTS` using `ne_50m_admin_0_countries.geojson` and `ne_50m_admin_1_states_provinces.geojson` from Natural Earth.
+
+To rebuild the artwork, install `sharp` and `@napi-rs/canvas` in a local tooling environment. Run `node scripts/build-atlas.cjs PATH_TO_INPUTS` from the project root. The input directory needs these [Natural Earth GeoJSON](https://github.com/nvkelso/natural-earth-vector/tree/master/geojson) files.
+
+- `ne_10m_land.geojson`, `ne_10m_lakes.geojson`, `ne_10m_admin_0_boundary_lines_land.geojson`
+- `ne_50m_land.geojson`, `ne_50m_admin_0_boundary_lines_land.geojson`, `ne_50m_admin_1_states_provinces_lines.geojson`
+- `ne_50m_admin_0_countries.geojson`, `ne_50m_populated_places_simple.geojson`
+
+### Private photo library review
+
+These optional tools run on the owner's computer. Use Python 3.12 or later and Pillow. Install `pillow-heif` for HEIC originals. The offline place names come from [GeoNames](https://download.geonames.org/export/dump/readme.txt) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Download `cities15000.zip` and optionally `cities500.zip` from the [GeoNames export](https://download.geonames.org/export/dump/). Keep the datasets and generated reports outside the published site.
+
+1. Run `python -B scripts/check-photo-places.py` against synthetic fixtures.
+2. After iCloud for Windows finishes syncing, run `python -B scripts/icloud_places.py --cities PATH_TO_CITIES15000_ZIP --towns PATH_TO_CITIES500_ZIP`. The tool reads a snapshot of the local photo metadata catalog. It skips hidden, shared and deleted rows. If Apple changes its local format, the catalog reader may need updating.
+3. Open `~/.portfolio-private/atlas-review.html` locally. The offline page lets you rename, include, skip or manually add stops and save selected places as JSON. Local browser storage may be unavailable for file URLs. Save your selection before closing. No decisions are published automatically.
+4. For a folder of originals, run `python -B scripts/photo_places.py PATH_TO_ORIGINALS --cities PATH_TO_CITIES15000_ZIP --towns PATH_TO_CITIES500_ZIP`. The separate `~/.portfolio-private/city-candidates.json` excludes duplicate files and cloud placeholders.
+
+The nearest town within 40 km can differ from the actual destination. The smaller-town dataset is used only when the first lookup fails. Missing GPS and remote locations leave gaps. Camera metadata can also belong to an imported photo. Review the region and year before editing the public catalog. Keep the private reports and exports outside the repository.
+
+### Archive
 
 The repository contains 64 full-size optimized WebP photographs under `assets/photos/`: 61 in the gallery, one About portrait, and two previously published photographs retained for existing direct image links. The optional selected-photograph collection includes 21 images. Gallery captions run from Frame 01 through Frame 61; filenames and anchor IDs remain stable. The source photographs remain outside the project and are not used by the browser. See `assets/photos/README.md` for the processing and update workflow.
 

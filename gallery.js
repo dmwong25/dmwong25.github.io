@@ -1,3 +1,6 @@
+import { places } from "./photo-stories.js";
+import { covers } from "./atlas-covers.js";
+
 const photoFigures = [...document.querySelectorAll("[data-photo-year]")];
 const galleryItems = [...document.querySelectorAll("[data-gallery-item]")];
 const filters = [...document.querySelectorAll("[data-filter]")];
@@ -456,6 +459,15 @@ if (galleryItems.length && lightbox) {
     image.src = item.href;
     image.alt = source.alt;
     caption.textContent = `${source.alt} · ${figureCaption.querySelector("span").textContent} · ${figureCaption.querySelector("time").textContent}`;
+    const frame = item.closest("figure").id.slice("frame-".length);
+    const place = places.find(location => location.frames.includes(frame) || covers[location.id]?.frame === frame);
+    if (place) {
+      const map = document.createElement("a");
+      map.href = "./stories.html#map/" + place.id + (place.frames.includes(frame) ? "/" + frame : "");
+      map.textContent = place.name + " ↗";
+      map.setAttribute("aria-label", "See " + place.name + " on the travel map");
+      caption.append(" · ", map);
+    }
     photoUrl = new URL(
       `archive.html#${item.closest("figure").id}`,
       document.baseURI,

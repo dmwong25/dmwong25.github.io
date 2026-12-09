@@ -53,3 +53,27 @@ Verified the gallery working copy against the pre-gallery snapshot on codex/port
 The redesigned editor accepts the previous homepage's photo and song links, including two featured songs outside the shuffle collection. It exports the photograph and message as separate 1440 × 1008 PNG files. Copy link omits the recipient and message. The TestFlight link sits above the Jimoa poster.
 
 The integrated browser suite passed at 1440, 390 and 320 pixels in Edge using the locally available Playwright installation. It covered gallery selection, Back and focus restoration, saved-filter recovery, song retry, both downloads, shared links and the Listen link. Navigation without JavaScript passed at 320 pixels with reduced motion. The TestFlight link received pointer input above the poster at desktop and 390 pixels without horizontal overflow. Phone widths used browser emulation.
+
+## Stories and places
+
+Starting from 1aa144f, visitors should be able to read a sequence of photographs with an optional song, and find the same photos on a map. Use the site's approved photos, stable frame IDs and local music catalog. Locations are approximate public places. Never request the visitor's location or infer a personal itinerary.
+
+1. Keep the original Jimoa app preview and TestFlight link on Work.
+2. Stories should move by touch, buttons and keyboard, link to the matching archive frame, and pass that photo and song into a postcard. Invalid links should show a working default.
+3. Map markers and a keyboard-accessible place list should lead to the same selection, photos and stories. Verify navigation history, responsive layouts, reduced motion, fallback navigation, private text handling and the existing gallery checks.
+
+### Verification
+
+The initial story check failed on the missing Photos link. The first working version covered four stories and eight places. The travel atlas below supersedes that layout.
+
+Narrow map clipping and native link drag interference were reproduced, fixed and retested. Phone tests used emulation.
+
+## Travel atlas
+
+The map should give the photographs the strongest contrast. Use solid land and water colors, fine borders and a single tint for visited regions. Check the overview and zoomed map for texture, tile seams and coastline alignment on desktop and phone. Preserve filtering, wrapped panning and photo selection, including search when the map artwork is unavailable.
+
+Each stop can show a key photograph without requiring a new gallery frame or a written story. Full-size viewing should return visitors to the same pin and filters. A photo from a different year must stay hidden when the year filter is active. Treat a single-place album title as a clue for untagged frames, check it against nearby dates and prefer direct photo evidence when a trip album includes several locations. Leave gaps visible when the only options are unrelated, private or uncertain.
+
+The atlas occupies the full browser window. Visitors can explore directly, search by place or filter by year. The opening view leaves the details panel closed. Select a pin to open it. The previous place index is gone. Story links, the archive viewer and the postcard editor use the same stable frame IDs. Dotted lines connect photos in reading order only.
+
+The public data combines David’s location notes, approved frames, album names and reviewed regional matches. Some photo locations are inferred from other photos on the same day. Approximate city centers keep the original capture points private. The local library report and decision export live outside the project. A place without a featured photo offers links to the three closest featured places, each labeled with its own location and date.

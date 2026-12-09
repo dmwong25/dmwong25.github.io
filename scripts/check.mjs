@@ -12,6 +12,7 @@ const pages = [
   "index.html",
   "work.html",
   "archive.html",
+  "stories.html",
   "about.html",
   "notes.html",
   "recommendations.html",
@@ -24,6 +25,9 @@ assert(footer(home), "Home has the shared contact section");
 for (const page of pages) {
   const file = new URL(page, root);
   const html = readFileSync(file, "utf8");
+  const photoNav = page === "404.html" ? "/stories.html#map" : "./stories.html#map";
+  assert(html.includes(`href="${photoNav}"`) && html.match(/<a href="[^"]*stories\.html#map"[^>]*>Photos(?: ↗)?<\/a>/),
+    `${page}: Photos opens the travel map`);
   assert.equal(
     (html.match(/<h1\b/g) || []).length,
     1,

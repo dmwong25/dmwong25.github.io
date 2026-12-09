@@ -2,6 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Older Photos bookmarks should open the map. Keep direct gallery and editor links intact.
+      if (!location.hash && !location.search) location.replace("./stories.html#map");
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
@@ -52,7 +56,7 @@
       <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav" hidden>Menu <span aria-hidden="true"></span></button>
       <nav id="main-nav" aria-label="Main navigation">
         <a href="./work.html">Work</a>
-        <a href="./archive.html" aria-current="page">Photos</a>
+        <a href="./stories.html#map" aria-current="location">Photos</a>
         <a href="./about.html">About</a>
         <a href="./notes.html">Notes</a>
         <a href="./recommendations.html">Favorites</a>
@@ -103,6 +107,8 @@
         <div class="folio-heading">
           <h2>Photo <em>archive</em></h2>
           <div class="jump-links">
+            <a href="./stories.html">Photo stories ↗</a>
+            <a href="./stories.html#map">Explore the map ↗</a>
             <a href="https://www.instagram.com/dwong.pics/" target="_blank" rel="noreferrer">@dwong.pics ↗</a>
             <a href="#postcard">Make a postcard ↓</a>
           </div>
