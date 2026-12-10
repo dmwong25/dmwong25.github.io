@@ -1,213 +1,384 @@
-// The card uses the photographs, captions and songs already in the folio.
-const dialog = document.querySelector(".postcard-dialog");
-const trigger = document.querySelector("[data-make-postcard]");
-const printSelect = dialog.querySelector('[name="print"]');
-const songSelect = dialog.querySelector('[name="song"]');
-const canvas = dialog.querySelector("canvas");
-const context = canvas.getContext("2d");
-const save = dialog.querySelector("[data-save-card]");
-const listen = dialog.querySelector("[data-listen-card]");
-const status = dialog.querySelector(".postcard-status");
-const linkField = dialog.querySelector(".postcard-link-field");
-const siteDomain = new URL(document.querySelector('link[rel="canonical"]').href).hostname;
+import { loadSongLibrary } from "./song-picker.js";
 
-const prints = new Map();
-for (const frame of document.querySelectorAll(".reel-frame")) {
-  const link = frame.querySelector("a");
-  const [title, date] = frame.querySelectorAll("figcaption span");
-  const id = link.hash.slice(1);
-  prints.set(id, { title: title.textContent.trim(), date: date.textContent.trim(), image: link.querySelector("img"), link });
-  printSelect.add(new Option(prints.get(id).title, id));
+const editor = document.querySelector("[data-postcard-editor]");
+const form = document.querySelector("[data-postcard-form]");
+const select = form.elements.photograph;
+const trackSelect = form.elements.track;
+const copyCard = form.querySelector("[data-copy-card]");
+const cardLink = form.querySelector("[data-card-link]");
+const cardFallback = form.querySelector("[data-card-fallback]");
+const preview = document.querySelector("[data-postcard-preview]");
+const caption = document.querySelector("[data-postcard-caption]");
+const readable = document.querySelector("[data-postcard-readable]");
+const readableRecipient = document.querySelector("[data-postcard-readable-recipient]");
+const readableNote = document.querySelector("[data-postcard-readable-note]");
+const sideButtons = [...document.querySelectorAll("[data-postcard-side]")];
+const loadStatus = document.querySelector("[data-postcard-load]");
+const retry = document.querySelector("[data-postcard-retry]");
+const save = form.querySelector("button[type=submit]");
+const status = document.querySelector("[data-postcard-status]");
+const exportLinks = document.querySelector("[data-postcard-export]");
+const downloads = [...exportLinks.querySelectorAll("[data-postcard-download]")];
+
+const paperColors = {
+  cream: { paper: "#f6f4eb", ink: "#233e57", line: "#a6b3b8" },
+  blue: { paper: "#233e57", ink: "#f6f4eb", line: "#8198aa" },
+  sage: { paper: "#e1e8e2", ink: "#294c40", line: "#97ada2" },
+};
+const featured = new Map([
+  ["frame-56", "On the rocks"],
+  ["frame-67", "After dark"],
+  ["frame-66", "Lifeguard tower"],
+  ["frame-24", "Mountain lake"],
+  ["frame-05", "Los Angeles"],
+  ["frame-17", "Mountain reflection"],
+  ["frame-15", "Hong Kong harbour"],
+  ["frame-09", "Moonlit shoreline"],
+  ["frame-49", "wave to earth, live"],
+]);
+const photos = new Map();
+const groups = new Map();
+for (const frame of document.querySelectorAll("[data-photo-year]")) {
+  const image = frame.querySelector("[data-gallery-item] img");
+  const number = frame.querySelector("figcaption span").textContent;
+  const name = featured.get(frame.id);
+  const groupName = name ? "Featured photos" : frame.dataset.photoYear;
+  if (!groups.has(groupName)) {
+    const group = document.createElement("optgroup");
+    group.label = groupName;
+    groups.set(groupName, group);
+  }
+  const option = new Option(`${number} · ${name || image.alt}`, frame.id);
+  groups.get(groupName).append(option);
+  photos.set(frame.id, { url: image.src, alt: image.alt, number, name: name || number });
 }
-
-const songs = new Map();
-for (const link of document.querySelectorAll("[data-album-track]")) {
-  const id = new URL(link.href).pathname.split("/").pop();
-  const song = { title: link.textContent.trim(), artist: link.dataset.artist || "", link };
-  songs.set(id, song);
-  songSelect.add(new Option(song.title, id));
+const featuredGroup = groups.get("Featured photos");
+if (featuredGroup) select.append(featuredGroup);
+for (const [name, group] of groups) {
+  if (name !== "Featured photos") select.append(group);
 }
+const params = new URLSearchParams(location.search);
+const linkedPhoto = params.get("postcard");
+const paper = params.get("paper");
+if (Object.hasOwn(paperColors, paper)) form.elements.paper.value = paper;
+if (photos.has(linkedPhoto)) select.value = linkedPhoto;
+else if (photos.has("frame-17")) select.value = "frame-17";
 
-let fileUrl;
+let side = "front";
+let image;
+let photoRequest = 0;
 let revision = 0;
+let preparing = false;
+let song = "";
+let loadingSong = false;
 
-function discardImage() {
-  if (fileUrl) URL.revokeObjectURL(fileUrl);
-  fileUrl = undefined;
-  save.hidden = true;
-  save.removeAttribute("href");
+function fitPhoto(context, photo, x, y, width, height) {
+  const scale = Math.min(width / photo.naturalWidth, height / photo.naturalHeight);
+  const w = photo.naturalWidth * scale;
+  const h = photo.naturalHeight * scale;
+  context.drawImage(photo, x + (width - w) / 2, y + (height - h) / 2, w, h);
 }
 
-// Draw the same card once for the preview and the downloadable print.
-function drawPostcard(image, print, song) {
-  const ink = "#263c4c";
-  const blue = "#496578";
-  const rule = "#a3acac";
-  context.fillStyle = "#f0ece2";
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.textBaseline = "alphabetic";
-  context.textAlign = "left";
-
-  const scale = Math.min(1040 / image.naturalWidth, 847 / image.naturalHeight);
-  const w = image.naturalWidth * scale;
-  const h = image.naturalHeight * scale;
-  const x = 62 + (1040 - w) / 2;
-  const y = 67 + (847 - h) / 2;
-  context.drawImage(image, x, y, w, h);
-
-  context.fillStyle = ink;
-  context.font = 'italic 54px "Radley", Georgia, serif';
-  context.fillText(print.title, 62, 1000);
-  context.font = '32px "Source Sans 3", sans-serif';
-  context.fillStyle = blue;
-  context.fillText(print.date, 64, 1056);
-
-  context.fillStyle = rule;
-  context.fillRect(1171, 78, 2, 1044);
-  context.fillStyle = "#c3d2da";
-  context.fillRect(1534, 74, 186, 163);
-  context.strokeStyle = blue;
-  context.lineWidth = 3;
-  context.strokeRect(1542, 82, 170, 147);
-  // A record label marks the music side of the postcard.
-  for (const radius of [52, 46, 40, 22, 4]) {
-    context.beginPath();
-    context.arc(1627, 155, radius, 0, 2 * Math.PI);
-    context.stroke();
-  }
-  context.lineWidth = 2;
-  for (const offset of [0, 14, 28]) {
-    context.beginPath();
-    context.moveTo(1430, 190 + offset);
-    context.bezierCurveTo(1470, 167 + offset, 1505, 214 + offset, 1558, 190 + offset);
-    context.stroke();
-  }
-
-  context.fillStyle = blue;
-  context.font = '32px "Source Sans 3", sans-serif';
-  context.fillText("On repeat", 1230, 402);
-  context.fillStyle = ink;
-  context.font = '64px "Radley", Georgia, serif';
+function wrapMessage(context, message, width) {
+  const lines = [];
   let line = "";
-  let baseline = 492;
-  for (const word of song.title.split(/\s+/)) {
-    const next = line ? line + " " + word : word;
-    if (line && context.measureText(next).width > 485) {
-      context.fillText(line, 1230, baseline);
-      baseline += 68;
-      line = word;
-    } else {
-      line = next;
+  for (const char of message) {
+    if (line && context.measureText(line + char).width > width) {
+      const space = line.lastIndexOf(" ");
+      lines.push(space > 0 ? line.slice(0, space) : line);
+      line = space > 0 ? line.slice(space + 1) : "";
+    }
+    line = (line + char).trimStart();
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawMessage(context, message, x, y) {
+  for (let size = 42; size >= 18; size -= 2) {
+    context.font = `${size}px Georgia, serif`;
+    const lines = wrapMessage(context, message, 710);
+    const leading = size * 1.45;
+    if (lines.length * leading <= 505) {
+      lines.forEach((line, i) => context.fillText(line, x, y + i * leading, 710));
+      return;
     }
   }
-  context.fillText(line, 1230, baseline);
-  context.font = '34px "Source Sans 3", sans-serif';
-  context.fillStyle = blue;
-  context.fillText(song.artist, 1230, baseline + 62);
-  context.fillStyle = rule;
-  context.fillRect(1230, 914, 487, 2);
-  context.fillStyle = blue;
-  context.font = '31px "Source Sans 3", sans-serif';
-  context.fillText("Photograph by", 1230, 986);
+}
+
+function draft() {
+  return {
+    photo: photos.get(select.value),
+    image,
+    colors: paperColors[form.elements.paper.value],
+    recipient: form.elements.recipient.value.trim(),
+    song: form.elements.includeSong.checked ? song : "",
+    message: form.elements.note.value.trim().replace(/\s+/g, " "),
+  };
+}
+
+function drawCard(canvas, card, face) {
+  const context = canvas.getContext("2d");
+  const { paper, ink, line } = card.colors;
+  context.fillStyle = paper;
+  context.fillRect(0, 0, canvas.width, canvas.height);
   context.fillStyle = ink;
-  context.font = '55px "Radley", Georgia, serif';
-  context.fillText("David Wong", 1230, 1056);
-  context.fillStyle = blue;
-  context.font = '28px "Source Sans 3", sans-serif';
-  context.fillText(siteDomain, 1230, 1108);
+  context.strokeStyle = line;
+  context.lineWidth = 2;
+  context.textBaseline = "top";
+  if (face === "front") {
+    if (card.image) fitPhoto(context, card.image, 48, 48, 1344, 838);
+    context.font = "36px Georgia, serif";
+    context.fillText(card.photo.name, 48, 920, 870);
+    context.font = "20px monospace";
+    context.textAlign = "right";
+    context.fillText("Photograph by David Wong", 1392, 934);
+    context.textAlign = "left";
+    return;
+  }
+
+  context.strokeRect(48, 48, 1344, 912);
+  context.fillRect(84, 236, 120, 3);
+  context.font = "82px Georgia, serif";
+  context.fillText("Postcard", 84, 110);
+  context.beginPath();
+  context.moveTo(850, 300);
+  context.lineTo(850, 840);
+  context.stroke();
+
+  context.setLineDash([8, 6]);
+  context.strokeRect(1130, 94, 204, 148);
+  context.setLineDash([]);
+  if (card.image) fitPhoto(context, card.image, 1140, 104, 184, 128);
+  context.font = "24px monospace";
+  context.fillText("To", 910, 404);
+  context.font = "36px Georgia, serif";
+  context.fillText(card.recipient, 910, 463, 424);
+  context.beginPath();
+  context.moveTo(910, 518);
+  context.lineTo(1334, 518);
+  context.stroke();
+
+  if (card.message) drawMessage(context, card.message, 84, 322);
+  else {
+    context.beginPath();
+    for (let y = 380; y <= 710; y += 82) {
+      context.moveTo(84, y);
+      context.lineTo(794, y);
+    }
+    context.stroke();
+  }
+  context.font = "21px monospace";
+  context.fillText(`${card.photo.number} · David Wong`, 84, 890);
+  if (card.song) {
+    context.font = "italic 28px Georgia, serif";
+    const lines = wrapMessage(context, card.song, 415);
+    const lineHeight = Math.min(38, 265 / lines.length);
+    context.font = `italic ${Math.min(28, lineHeight * .8)}px Georgia, serif`;
+    lines.forEach((line, i) => context.fillText(line, 910, 591 + i * lineHeight, 415));
+  }
 }
 
-async function renderCard() {
-  const request = ++revision;
-  const print = prints.get(printSelect.value);
-  const song = songs.get(songSelect.value);
-  discardImage();
-  linkField.hidden = true;
-  listen.href = song.link.href;
-  canvas.setAttribute("aria-busy", "true");
-  canvas.setAttribute("aria-label", print.title + ", " + print.date + ". Photograph by David Wong. Paired with " + song.title + " by " + song.artist + ".");
-  context.clearRect(0, 0, canvas.width, canvas.height);
-  status.textContent = "Preparing image…";
+function renderPreview() {
+  const card = draft();
+  drawCard(preview, card, side);
+  for (const button of sideButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.postcardSide === side));
+  }
+  const sideLabel = side === "front" ? "Photo side" : "Message side";
+  caption.textContent = side === "front" && card.photo.name !== card.photo.number
+    ? `${card.photo.name} · ${card.photo.number}`
+    : `${sideLabel} · ${card.photo.number}`;
+  readable.hidden = side !== "back" || !(card.recipient || card.message || card.song);
+  readableRecipient.textContent = card.recipient ? `To ${card.recipient}` : "";
+  readableNote.textContent = [card.message, card.song].filter(Boolean).join(" · ");
+  preview.setAttribute("aria-label", side === "front"
+    ? `Photo side. ${card.photo.alt}. Photograph by David Wong.`
+    : `Message side. ${card.recipient ? `To ${card.recipient}. ` : ""}${card.message || "Blank message."} ${card.song}`);
+  save.setAttribute("aria-disabled", String(!image || preparing || loadingSong));
+}
+
+function clearExports() {
+  revision++;
+  cardFallback.hidden = true;
+  exportLinks.hidden = true;
+  status.textContent = "";
+  for (const link of downloads) {
+    const url = link.getAttribute("href");
+    if (url) URL.revokeObjectURL(url);
+    link.removeAttribute("href");
+  }
+}
+
+async function loadPhoto() {
+  observer.disconnect();
+  const request = ++photoRequest;
+  image = undefined;
+  retry.hidden = true;
+  loadStatus.textContent = "Loading photograph…";
+  renderPreview();
+  const next = new Image();
+  next.src = photos.get(select.value).url;
   try {
-    const image = new Image();
-    image.src = print.image.src;
-    await Promise.all([
-      image.decode(),
-      document.fonts.load('54px "Radley"'),
-      document.fonts.load('italic 54px "Radley"'),
-      document.fonts.load('32px "Source Sans 3"'),
-    ]);
-    if (request !== revision) return;
-    drawPostcard(image, print, song);
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", .94));
-    if (request !== revision) return;
-    if (!blob) throw new Error("Image export unavailable");
-    fileUrl = URL.createObjectURL(blob);
-    save.href = fileUrl;
-    save.download = "david-wong-" + printSelect.value + "-postcard.jpg";
-    save.hidden = false;
-    status.textContent = "";
+    await next.decode();
+    if (request !== photoRequest) return;
+    image = next;
+    loadStatus.textContent = "";
+    renderPreview();
   } catch {
-    if (request === revision) status.textContent = "Image unavailable. Try another photograph.";
-  } finally {
-    if (request === revision) canvas.removeAttribute("aria-busy");
+    if (request !== photoRequest) return;
+    retry.hidden = false;
+    loadStatus.textContent = "This photo couldn’t load. Retry or choose another photo.";
   }
 }
 
-function postcardURL() {
-  const url = new URL(location.href);
-  url.searchParams.set("print", printSelect.value);
-  url.searchParams.set("song", songSelect.value);
+function choosePhoto(id) {
+  if (!photos.has(id)) return;
+  select.value = id;
+  side = "front";
+  clearExports();
+  loadPhoto();
+}
+
+function exportSide(card, face) {
+  const canvas = document.createElement("canvas");
+  canvas.width = preview.width;
+  canvas.height = preview.height;
+  drawCard(canvas, card, face);
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("Image export failed"));
+    }, "image/png");
+  });
+}
+
+select.addEventListener("change", () => choosePhoto(select.value));
+function sharedURL() {
+  const url = new URL("./archive.html", document.baseURI);
+  url.searchParams.set("postcard", select.value);
+  url.searchParams.set("paper", form.elements.paper.value);
+  if (song && form.elements.includeSong.checked) url.searchParams.set("song", trackSelect.value);
   url.hash = "postcard";
-  return url;
+  return url.href;
 }
-
-function openCard(printId, songId) {
-  printSelect.value = printId;
-  songSelect.value = songId;
-  dialog.showModal();
-  renderCard();
+copyCard.addEventListener("click", async () => {
+  if (loadingSong) return;
+  const url = sharedURL();
+  try {
+    await navigator.clipboard.writeText(url);
+    if (url === sharedURL()) status.textContent = "Link copied.";
+  } catch {
+    if (url !== sharedURL()) return;
+    cardLink.value = url;
+    cardFallback.hidden = false;
+    cardLink.focus();
+    cardLink.select();
+    status.textContent = "Link selected. Copy to share.";
+  }
+});
+retry.addEventListener("click", loadPhoto);
+document.addEventListener("postcard:select", (event) => choosePhoto(event.detail));
+for (const button of sideButtons) {
+  button.addEventListener("click", () => {
+    side = button.dataset.postcardSide;
+    renderPreview();
+  });
 }
+document.querySelector("[data-postcard-review]").addEventListener("click", () => {
+  side = "back";
+  renderPreview();
+  preview.closest(".postcard-preview").scrollIntoView({ block: "start", behavior: "instant" });
+  sideButtons.find((button) => button.dataset.postcardSide === "back").focus({ preventScroll: true });
+});
+form.addEventListener("input", (event) => {
+  if (event.target === select) return;
+  clearExports();
+  if (["note", "recipient", "includeSong"].includes(event.target.name)) side = "back";
+  renderPreview();
+});
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!image || preparing || loadingSong) return;
+  clearExports();
+  const request = revision;
+  const card = draft();
+  preparing = true;
+  save.setAttribute("aria-disabled", "true");
+  status.textContent = "Preparing both sides…";
+  try {
+    const files = await Promise.all(downloads.map((link) => exportSide(card, link.dataset.postcardDownload)));
+    if (request !== revision) return;
+    downloads.forEach((link, index) => { link.href = URL.createObjectURL(files[index]); });
+    exportLinks.hidden = false;
+    status.textContent = "Both sides are ready to save as PNGs.";
+  } catch {
+    if (request === revision) status.textContent = "The images couldn’t export. Try again.";
+  } finally {
+    preparing = false;
+    save.setAttribute("aria-disabled", String(!image));
+  }
+});
 
-if (trigger && prints.size && songs.size && context && typeof dialog.showModal === "function") {
-  trigger.hidden = false;
-  trigger.addEventListener("click", () => {
-    const activePrint = [...prints].find(([, item]) => item.link.tabIndex === 0);
-    const activeSong = [...songs].find(([, item]) => !item.link.hidden);
-    openCard((activePrint || [...prints][0])[0], (activeSong || [...songs][0])[0]);
-  });
-  printSelect.addEventListener("change", renderCard);
-  songSelect.addEventListener("change", renderCard);
-  dialog.querySelector("[data-copy-card]").addEventListener("click", async () => {
-    const url = postcardURL().href;
-    try {
-      await navigator.clipboard.writeText(url);
-      if (dialog.open && postcardURL().href === url) status.textContent = "Link copied.";
-    } catch {
-      if (!dialog.open || postcardURL().href !== url) return;
-      linkField.value = url;
-      linkField.hidden = false;
-      linkField.focus();
-      linkField.select();
-      status.textContent = "Link selected. Copy to share.";
+const observer = new IntersectionObserver((entries) => {
+  if (entries.some((entry) => entry.isIntersecting)) loadPhoto();
+}, { rootMargin: "180px" });
+renderPreview();
+editor.hidden = false;
+observer.observe(editor);
+
+// The four original folio tracks remain valid even if they leave the shuffle library.
+async function loadChoices() {
+  const songId = photos.has(linkedPhoto) ? params.get("song") : null;
+  const feedback = document.querySelector("[data-song-loading]");
+  loadingSong = Boolean(songId);
+  if (loadingSong) feedback.textContent = "Loading the song…";
+  copyCard.disabled = loadingSong;
+  trackSelect.disabled = true;
+  renderPreview();
+  try {
+    const [picks, tracks] = await Promise.all([
+      fetch("./content/recommendations.json", { signal: AbortSignal.timeout(8000) })
+        .then(response => response.json()).catch(() => []),
+      loadSongLibrary().catch(() => []),
+    ]);
+    const choices = new Map();
+    for (const pick of picks) {
+      if (pick.category === "Songs") choices.set(pick.id, `${pick.title} · ${pick.detail}`);
     }
-  });
-  dialog.addEventListener("close", () => {
-    revision++;
-    discardImage();
-    const url = new URL(location.href);
-    if (url.hash === "#postcard") {
-      url.hash = "";
-      url.searchParams.delete("print");
-      url.searchParams.delete("song");
-      history.replaceState(history.state, "", url);
-      trigger.focus({ preventScroll: true });
+    for (const track of tracks) {
+      choices.set(track.url.split("/").at(-1), `${track.title} · ${track.artists.map(a => a.name).join(", ")}`);
     }
-  });
-  const incoming = new URL(location.href);
-  const printId = incoming.searchParams.get("print");
-  const songId = incoming.searchParams.get("song");
-  if (incoming.hash === "#postcard" && prints.has(printId) && songs.has(songId)) {
-    openCard(printId, songId);
+    if (!choices.size) throw new Error("No music available");
+    for (const [id, title] of choices) trackSelect.add(new Option(title, id));
+    trackSelect.disabled = false;
+    const setSong = () => {
+      song = choices.get(trackSelect.value) || "";
+      const listen = form.querySelector("[data-listen-card]");
+      listen.hidden = !song;
+      if (song) listen.href = "https://open.spotify.com/track/" + encodeURIComponent(trackSelect.value);
+      else listen.removeAttribute("href");
+      document.querySelector("[data-song-credit]").textContent = song;
+      document.querySelector(".postcard-song").hidden = !song;
+      form.elements.includeSong.checked = true;
+    };
+    trackSelect.addEventListener("change", () => {
+      clearExports();
+      setSong();
+      feedback.textContent = "";
+      if (song) side = "back";
+      renderPreview();
+    });
+    if (songId && !choices.has(songId)) throw new Error("Unknown track");
+    if (songId) trackSelect.value = songId;
+    setSong();
+    feedback.textContent = "";
+  } catch {
+    feedback.textContent = "The song couldn’t load. You can still make a photo postcard.";
+  } finally {
+    loadingSong = false;
+    copyCard.disabled = false;
+    renderPreview();
   }
 }
+loadChoices();

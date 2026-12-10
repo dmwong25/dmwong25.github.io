@@ -7,9 +7,15 @@
       name="description"
       content="Favorite music and the cameras David Wong uses. Discover a song from his collection."
     />
-    <meta name="theme-color" content="#cedbe3" />
-    <title>Listening room · David Wong</title>
+    <meta name="theme-color" content="#f8f8f5" />
+    <title>Favorites · David Wong</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&family=DM+Mono:wght@300;400;500&family=Newsreader:ital,wght@0,400;1,500&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="./styles.css" />
     <script src="./site.js" defer></script>
     <script src="./song-picker.js" type="module"></script>
@@ -19,7 +25,7 @@
     />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="David Wong" />
-    <meta property="og:title" content="Listening room · David Wong" />
+    <meta property="og:title" content="Favorites · David Wong" />
     <meta
       property="og:description"
       content="Favorite music and the cameras David Wong uses. Discover a song from his collection."
@@ -37,173 +43,160 @@
       content="Confetti above the stage and audience at a wave to earth concert"
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preload" href="./assets/fonts/radley-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./theme.css?v=field-print" />
-    <link rel="stylesheet" href="./interior-pages.css" />
+    <link rel="stylesheet" href="./theme.css" />
+    <link rel="stylesheet" href="./portfolio.css" />
+    <link rel="stylesheet" href="./interiors.css" />
   </head>
   <body class="favorites-page">
     <a class="skip-link" href="#main">Skip to content</a>
 
     <!-- SHARED HEADER -->
-    <header class="site-nav" id="top" tabindex="-1">
-      <nav aria-label="Main navigation">
-        <ul>
-          <li>
-            <a class="home-link" href="./index.html" aria-label="David Wong, home">
-              <span class="owner-name">David Wong</span><span class="home-short">Home</span>
-            </a>
-          </li>
-          <li><a href="./work.html">Work</a></li>
-          <li><a href="./archive.html">Photos</a></li>
-          <li><a href="./about.html">About</a></li>
-          <li><a href="./notes.html">Notes</a></li>
-          <li><a href="./recommendations.html" aria-current="page">Listening</a></li>
-          <li class="contact-item"><a href="#contact">Contact</a></li>
-        </ul>
+    <header class="masthead" data-nav>
+      <a class="monogram" href="./index.html" aria-label="David Wong home">dw</a>
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav" hidden>Menu <span aria-hidden="true"></span></button>
+      <nav id="main-nav" aria-label="Main navigation">
+        <a href="./work.html">Work</a>
+        <a href="./stories.html#map">Photos</a>
+        <a href="./about.html">About</a>
+        <a href="./notes.html">Notes</a>
+        <a href="./recommendations.html" aria-current="page">Favorites</a>
+        <a href="#contact">Contact <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
     <!-- END SHARED HEADER -->
 
     <main id="main" tabindex="-1">
-      <section class="recommendations-content" aria-label="Favorites">
-        <section class="listening-feature" id="bad-pieces" aria-labelledby="music-photo-heading">
-          <div class="listening-copy">
-            <h1 id="music-photo-heading" class="section-title">Listening room</h1>
-            <p>I keep coming back to <a href="https://open.spotify.com/track/4Vgo0GZymPNbC6reJGXqwI" target="_blank" rel="noreferrer">heaven and hell</a> and <a href="https://open.spotify.com/track/2tBaswRea2Mw9eUrDdVtAD" target="_blank" rel="noreferrer">cherry flavoured love inside your heart</a>, both by wave to earth.</p>
-            <div class="listening-draw" id="song-picker" data-song-picker hidden>
-              <h2 class="sr-only">Song pick</h2>
-              <button class="song-pick-button" type="button" data-pick-song aria-controls="picked-track">
-                Pick a song for me <svg class="mark" aria-hidden="true" width="24" height="24"><use href="./assets/marks.svg#cycle"></use></svg>
-              </button>
-              <p class="song-picker-status" role="status" data-picker-status></p>
-              <div class="song-result" id="picked-track" data-song-result hidden></div>
+      <div class="folio-width">
+        <div class="folio-heading">
+          <h1 class="folio-title">Favorites</h1>
+          <nav class="jump-links" aria-label="Browse favorites">
+            <a href="#songs">Songs ↓</a>
+            <a href="#artists">Artists ↓</a>
+            <a href="#cameras">Cameras ↓</a>
+          </nav>
+        </div>
+        <section class="listening" id="song-picker" aria-label="Music collection">
+          <a class="gig" href="./archive.html#frame-49">
+            <img src="./assets/photos/frame-49.webp" srcset="./assets/photos/small/frame-49.webp 640w, ./assets/photos/frame-49.webp 1280w" sizes="(max-width: 800px) 90vw, 55vw" width="1280" height="853" fetchpriority="high" alt="Confetti above the stage and audience at a wave to earth concert" />
+            <span id="music-photo-heading">wave to earth · September 2026 ↗</span>
+          </a>
+          <div class="liner">
+            <p class="folio-label">From my music library</p>
+            <h2 id="picker-heading">On <em>repeat</em></h2>
+            <div data-song-picker hidden>
+              <button class="shuffle-song" type="button" data-pick-song>Pick a song for me ↻</button>
+              <div class="song-result" data-song-result></div>
+              <a class="music-card" data-music-card href="./archive.html?postcard=frame-49#postcard" hidden>Make a concert postcard ↗</a>
+              <p class="draw-status" role="status" data-picker-status></p>
             </div>
+            <noscript><a href="#songs">See my favorite songs ↓</a></noscript>
           </div>
-          <figure class="listening-photo">
-            <a href="./archive.html#frame-49" aria-label="View the wave to earth concert photograph">
-              <img src="./assets/photos/frame-49.webp"
-                srcset="./assets/photos/small/frame-49.webp 640w, ./assets/photos/frame-49.webp 1280w"
-                sizes="(max-width: 700px) 88vw, 50vw"
-                width="1280" height="853" fetchpriority="high"
-                alt="Confetti above the stage and audience at a wave to earth concert" />
-            </a>
-            <figcaption>
-              <span>wave to earth in concert, <time datetime="2026-09">September 2026</time>. Photo by David Wong.</span>
-              <a class="album-link" href="https://open.spotify.com/album/3vyo8Ev3o6olStojgqpS6U" target="_blank" rel="noreferrer">Listen to the album <svg class="mark" aria-hidden="true" width="24" height="24"><use href="./assets/marks.svg#link"></use></svg></a>
-            </figcaption>
-          </figure>
         </section>
-        <nav class="collection-nav" aria-label="Browse favorites">
-          <a href="#songs">Favorite songs</a>
-          <a href="#artists">Artists</a>
-          <a href="#cameras">Cameras</a>
-        </nav>
         <!-- PICKS START -->
-        <section class="recommendation-group" id="songs" data-category="songs" aria-labelledby="songs-heading">
-          <div class="collection-heading">
-            <h2 id="songs-heading">Favorite songs</h2>
-            <p class="pick-credit">wave to earth</p>
-          </div>
-          <div class="recommendation-grid">
-            <article class="recommendation-card" id="4Vgo0GZymPNbC6reJGXqwI">
-              <div class="recommendation-art" aria-hidden="true"><img class="recommendation-cover" src="https://i.scdn.co/image/ab67616d0000b2739a03ff40f308fea55054aa68" width="640" height="640" alt="" loading="lazy" /></div>
-              <div class="recommendation-copy">
-                <h3><a class="record-link" href="https://open.spotify.com/track/4Vgo0GZymPNbC6reJGXqwI?utm_source=openai&amp;utm_medium=chatgpt" target="_blank" rel="noreferrer" aria-label="Listen to heaven and hell">heaven and hell <svg class="mark" aria-hidden="true" width="24" height="24"><use href="./assets/marks.svg#link"></use></svg></a></h3>
-              </div>
-            </article>
-            <article class="recommendation-card" id="2tBaswRea2Mw9eUrDdVtAD">
-              <div class="recommendation-art" aria-hidden="true"><img class="recommendation-cover" src="https://i.scdn.co/image/ab67616d0000b2739a03ff40f308fea55054aa68" width="640" height="640" alt="" loading="lazy" /></div>
-              <div class="recommendation-copy">
-                <h3><a class="record-link" href="https://open.spotify.com/track/2tBaswRea2Mw9eUrDdVtAD?utm_source=openai&amp;utm_medium=chatgpt" target="_blank" rel="noreferrer" aria-label="Listen to cherry flavoured love inside your heart">cherry flavoured love inside your heart <svg class="mark" aria-hidden="true" width="24" height="24"><use href="./assets/marks.svg#link"></use></svg></a></h3>
-              </div>
-            </article>
-            <article class="recommendation-card" id="17XBhgSj3sXbVtyAdc0b7K">
-              <div class="recommendation-art" aria-hidden="true"><img class="recommendation-cover" src="https://i.scdn.co/image/ab67616d0000b2739a03ff40f308fea55054aa68" width="640" height="640" alt="" loading="lazy" /></div>
-              <div class="recommendation-copy">
-                <h3><a class="record-link" href="https://open.spotify.com/track/17XBhgSj3sXbVtyAdc0b7K?utm_source=openai&amp;utm_medium=chatgpt" target="_blank" rel="noreferrer" aria-label="Listen to closing.">closing. <svg class="mark" aria-hidden="true" width="24" height="24"><use href="./assets/marks.svg#link"></use></svg></a></h3>
-              </div>
-            </article>
-            <article class="recommendation-card" id="5mtTAScDytxMMqZj14NmlN">
-              <div class="recommendation-art" aria-hidden="true"><img class="recommendation-cover" src="https://i.scdn.co/image/ab67616d0000b27324f8c3ad20b7c6cfecb5832e" width="640" height="640" alt="" loading="lazy" /></div>
-              <div class="recommendation-copy">
-                <h3><a class="record-link" href="https://open.spotify.com/track/5mtTAScDytxMMqZj14NmlN?utm_source=openai&amp;utm_medium=chatgpt" target="_blank" rel="noreferrer" aria-label="Listen to love.">love. <svg class="mark" aria-hidden="true" width="24" height="24"><use href="./assets/marks.svg#link"></use></svg></a></h3>
-              </div>
-            </article>
-          </div>
-        </section>
-        <section class="recommendation-group" id="artists" data-category="artists" aria-labelledby="artists-heading">
-          <div class="collection-heading">
-            <h2 id="artists-heading">Artists I like</h2>
-          </div>
-          <div class="recommendation-grid">
-            <article class="recommendation-card" id="5069JTmv5ZDyPeZaCCXiCg">
-              <div class="recommendation-art" aria-hidden="true"><img class="recommendation-cover" src="https://i.scdn.co/image/ab6761610000e5eb11fa75d331351ecfc2e93faf" width="640" height="640" alt="" loading="lazy" /></div>
-              <div class="recommendation-copy">
-                <h3><a class="record-link" href="https://open.spotify.com/artist/5069JTmv5ZDyPeZaCCXiCg?utm_source=openai&amp;utm_medium=chatgpt" target="_blank" rel="noreferrer" aria-label="Listen to wave to earth">wave to earth <svg class="mark" aria-hidden="true" width="24" height="24"><use href="./assets/marks.svg#link"></use></svg></a></h3>
-              </div>
-            </article>
-            <article class="recommendation-card" id="20wkVLutqVOYrc0kxFs7rA">
-              <div class="recommendation-art" aria-hidden="true"><img class="recommendation-cover" src="https://i.scdn.co/image/ab6761610000e5ebe4d94f7cbebb17504c25d419" width="640" height="640" alt="" loading="lazy" /></div>
-              <div class="recommendation-copy">
-                <h3><a class="record-link" href="https://open.spotify.com/artist/20wkVLutqVOYrc0kxFs7rA?utm_source=openai&amp;utm_medium=chatgpt" target="_blank" rel="noreferrer" aria-label="Listen to Daniel Caesar">Daniel Caesar <svg class="mark" aria-hidden="true" width="24" height="24"><use href="./assets/marks.svg#link"></use></svg></a></h3>
-              </div>
-            </article>
-            <article class="recommendation-card" id="5INjqkS1o8h1imAzPqGZBb">
-              <div class="recommendation-art" aria-hidden="true"><img class="recommendation-cover" src="https://i.scdn.co/image/ab6761610000e5ebe412a782245eb20d9626c601" width="640" height="640" alt="" loading="lazy" /></div>
-              <div class="recommendation-copy">
-                <h3><a class="record-link" href="https://open.spotify.com/artist/5INjqkS1o8h1imAzPqGZBb?utm_source=openai&amp;utm_medium=chatgpt" target="_blank" rel="noreferrer" aria-label="Listen to Tame Impala">Tame Impala <svg class="mark" aria-hidden="true" width="24" height="24"><use href="./assets/marks.svg#link"></use></svg></a></h3>
-              </div>
-            </article>
-            <article class="recommendation-card" id="7gW0r5CkdEUMm42w9XpyZO">
-              <div class="recommendation-art" aria-hidden="true"><img class="recommendation-cover" src="https://i.scdn.co/image/ab6761610000e5ebc751deb23ed62e7cadfb669a" width="640" height="640" alt="" loading="lazy" /></div>
-              <div class="recommendation-copy">
-                <h3><a class="record-link" href="https://open.spotify.com/artist/7gW0r5CkdEUMm42w9XpyZO?utm_source=openai&amp;utm_medium=chatgpt" target="_blank" rel="noreferrer" aria-label="Listen to Laufey">Laufey <svg class="mark" aria-hidden="true" width="24" height="24"><use href="./assets/marks.svg#link"></use></svg></a></h3>
-              </div>
-            </article>
-          </div>
-        </section>
-        <section class="recommendation-group" id="cameras" data-category="cameras" aria-labelledby="cameras-heading">
-          <div class="collection-heading">
-            <h2 id="cameras-heading">What I shoot with</h2>
-          </div>
-          <div class="recommendation-grid">
-            <article class="recommendation-card" id="ricoh-gr-iii-hdf">
-              <div class="recommendation-art" aria-hidden="true"><img class="recommendation-cover camera-product" src="https://news.ricoh-imaging.co.jp/rim_info/RICOH_GR_III_HDF.jpg" width="640" height="640" alt="" loading="lazy" /></div>
-              <div class="recommendation-copy">
-                <h3>Ricoh GR III HDF</h3>
-                <p>A compact camera with a built-in highlight diffusion filter for softer highlights.</p>
-                <a class="text-link" href="https://news.ricoh-imaging.co.jp/rim_info2/2024/20240328_039762.html" target="_blank" rel="noreferrer">View at Ricoh <svg class="mark" aria-hidden="true" width="24" height="24"><use href="./assets/marks.svg#link"></use></svg></a>
-              </div>
-            </article>
-            <article class="recommendation-card" id="sony-alpha-6700">
-              <div class="recommendation-art" aria-hidden="true"><img class="recommendation-cover camera-product" src="https://d1ncau8tqf99kp.cloudfront.net/converted/115446_original_local_1200x1050_v3_converted.webp" width="640" height="640" alt="" loading="lazy" /></div>
-              <div class="recommendation-copy">
-                <h3>Sony Alpha 6700</h3>
-                <p>An APS-C mirrorless camera for photos and video, with interchangeable Sony E-mount lenses.</p>
-                <a class="text-link" href="https://helpguide.sony.net/ilc/2320/v1/en/contents/221h_specifications_ilc2320.html" target="_blank" rel="noreferrer">Specifications at Sony <svg class="mark" aria-hidden="true" width="24" height="24"><use href="./assets/marks.svg#link"></use></svg></a>
-              </div>
-            </article>
-          </div>
-        </section>
+          <section class="pick-group" id="songs" aria-label="Songs">
+            <h2>Favorite songs</h2>
+            <div class="picks">
+              <a id="4Vgo0GZymPNbC6reJGXqwI" class="pick" href="https://open.spotify.com/track/4Vgo0GZymPNbC6reJGXqwI?utm_source=openai&amp;utm_medium=chatgpt" target="_blank" rel="noreferrer">
+                <span class="folio-label">01</span>
+                <span class="pick-art"><img src="https://i.scdn.co/image/ab67616d0000b2739a03ff40f308fea55054aa68" width="640" height="640" alt="" loading="lazy" /></span>
+                <span class="pick-title">heaven and hell</span>
+                <span class="byline">wave to earth</span>
+                <span class="pick-link"><span class="sr-only">Listen</span> ↗</span>
+              </a>
+              <a id="2tBaswRea2Mw9eUrDdVtAD" class="pick" href="https://open.spotify.com/track/2tBaswRea2Mw9eUrDdVtAD?utm_source=openai&amp;utm_medium=chatgpt" target="_blank" rel="noreferrer">
+                <span class="folio-label">02</span>
+                <span class="pick-art"><img src="https://i.scdn.co/image/ab67616d0000b2739a03ff40f308fea55054aa68" width="640" height="640" alt="" loading="lazy" /></span>
+                <span class="pick-title">cherry flavoured love inside your heart</span>
+                <span class="byline">wave to earth</span>
+                <span class="pick-link"><span class="sr-only">Listen</span> ↗</span>
+              </a>
+              <a id="17XBhgSj3sXbVtyAdc0b7K" class="pick" href="https://open.spotify.com/track/17XBhgSj3sXbVtyAdc0b7K?utm_source=openai&amp;utm_medium=chatgpt" target="_blank" rel="noreferrer">
+                <span class="folio-label">03</span>
+                <span class="pick-art"><img src="https://i.scdn.co/image/ab67616d0000b2739a03ff40f308fea55054aa68" width="640" height="640" alt="" loading="lazy" /></span>
+                <span class="pick-title">closing.</span>
+                <span class="byline">wave to earth</span>
+                <span class="pick-link"><span class="sr-only">Listen</span> ↗</span>
+              </a>
+              <a id="5mtTAScDytxMMqZj14NmlN" class="pick" href="https://open.spotify.com/track/5mtTAScDytxMMqZj14NmlN?utm_source=openai&amp;utm_medium=chatgpt" target="_blank" rel="noreferrer">
+                <span class="folio-label">04</span>
+                <span class="pick-art"><img src="https://i.scdn.co/image/ab67616d0000b27324f8c3ad20b7c6cfecb5832e" width="640" height="640" alt="" loading="lazy" /></span>
+                <span class="pick-title">love.</span>
+                <span class="byline">wave to earth</span>
+                <span class="pick-link"><span class="sr-only">Listen</span> ↗</span>
+              </a>
+            </div>
+          </section>
+          <section class="pick-group" id="artists" aria-label="Artists">
+            <h2>Artists</h2>
+            <div class="picks">
+              <a id="5069JTmv5ZDyPeZaCCXiCg" class="pick" href="https://open.spotify.com/artist/5069JTmv5ZDyPeZaCCXiCg?utm_source=openai&amp;utm_medium=chatgpt" target="_blank" rel="noreferrer">
+                <span class="pick-art"><img src="https://i.scdn.co/image/ab6761610000e5eb11fa75d331351ecfc2e93faf" width="640" height="640" alt="" loading="lazy" /></span>
+                <span class="pick-title">wave to earth</span>
+                <span class="pick-link"><span class="sr-only">Listen</span> ↗</span>
+              </a>
+              <a id="20wkVLutqVOYrc0kxFs7rA" class="pick" href="https://open.spotify.com/artist/20wkVLutqVOYrc0kxFs7rA?utm_source=openai&amp;utm_medium=chatgpt" target="_blank" rel="noreferrer">
+                <span class="pick-art"><img src="https://i.scdn.co/image/ab6761610000e5ebe4d94f7cbebb17504c25d419" width="640" height="640" alt="" loading="lazy" /></span>
+                <span class="pick-title">Daniel Caesar</span>
+                <span class="pick-link"><span class="sr-only">Listen</span> ↗</span>
+              </a>
+              <a id="5INjqkS1o8h1imAzPqGZBb" class="pick" href="https://open.spotify.com/artist/5INjqkS1o8h1imAzPqGZBb?utm_source=openai&amp;utm_medium=chatgpt" target="_blank" rel="noreferrer">
+                <span class="pick-art"><img src="https://i.scdn.co/image/ab6761610000e5ebe412a782245eb20d9626c601" width="640" height="640" alt="" loading="lazy" /></span>
+                <span class="pick-title">Tame Impala</span>
+                <span class="pick-link"><span class="sr-only">Listen</span> ↗</span>
+              </a>
+              <a id="7gW0r5CkdEUMm42w9XpyZO" class="pick" href="https://open.spotify.com/artist/7gW0r5CkdEUMm42w9XpyZO?utm_source=openai&amp;utm_medium=chatgpt" target="_blank" rel="noreferrer">
+                <span class="pick-art"><img src="https://i.scdn.co/image/ab6761610000e5ebc751deb23ed62e7cadfb669a" width="640" height="640" alt="" loading="lazy" /></span>
+                <span class="pick-title">Laufey</span>
+                <span class="pick-link"><span class="sr-only">Listen</span> ↗</span>
+              </a>
+            </div>
+          </section>
+          <section class="pick-group" id="cameras" aria-label="Cameras">
+            <h2>What I shoot with</h2>
+            <div class="picks">
+              <a id="ricoh-gr-iii-hdf" class="pick" href="https://news.ricoh-imaging.co.jp/rim_info2/2024/20240328_039762.html" target="_blank" rel="noreferrer">
+                <span class="pick-art"><img src="https://news.ricoh-imaging.co.jp/rim_info/RICOH_GR_III_HDF.jpg" width="640" height="640" alt="" loading="lazy" /></span>
+                <span class="pick-title">Ricoh GR III HDF</span>
+                <span class="byline">A compact camera with a built-in highlight diffusion filter for softer highlights.</span>
+                <span class="pick-link">View at Ricoh ↗</span>
+              </a>
+              <a id="sony-alpha-6700" class="pick" href="https://helpguide.sony.net/ilc/2320/v1/en/contents/221h_specifications_ilc2320.html" target="_blank" rel="noreferrer">
+                <span class="pick-art"><img src="https://d1ncau8tqf99kp.cloudfront.net/converted/115446_original_local_1200x1050_v3_converted.webp" width="640" height="640" alt="" loading="lazy" /></span>
+                <span class="pick-title">Sony Alpha 6700</span>
+                <span class="byline">An APS-C mirrorless camera for photos and video, with interchangeable Sony E-mount lenses.</span>
+                <span class="pick-link">Specifications at Sony ↗</span>
+              </a>
+            </div>
+          </section>
         <!-- PICKS END -->
-      </section>
+      </div>
     </main>
 
     <!-- SHARED FOOTER -->
-    <footer class="site-footer" id="contact" tabindex="-1" aria-labelledby="contact-heading">
-      <div class="footer-contact">
-        <h2 id="contact-heading">Contact</h2>
-        <a href="mailto:davidmwong2021@gmail.com">davidmwong2021@gmail.com</a>
-        <button type="button" data-copy-email hidden>Copy email</button>
-        <span role="status" aria-atomic="true" data-copy-email-status></span>
+    <footer class="colophon" id="contact">
+      <div class="folio-width">
+        <div class="contact-line">
+          <div>
+            <h2>Get in <em>touch</em></h2>
+            <p class="folio-label">Silicon Valley, CA <span data-local-clock></span></p>
+          </div>
+          <div class="footer-contact">
+            <a href="mailto:davidmwong2021@gmail.com">davidmwong2021@gmail.com ↗</a>
+            <button type="button" data-copy-email hidden>Copy email</button>
+            <p role="status" data-copy-email-status></p>
+          </div>
+        </div>
+        <div class="credits">
+          <a href="./index.html">© David Wong <span data-year>2026</span></a>
+          <nav aria-label="Social links">
+            <a href="https://www.linkedin.com/in/davidwongg/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+            <a href="https://github.com/dmwong25" target="_blank" rel="noreferrer">GitHub ↗</a>
+            <a href="https://www.instagram.com/davidwong.25/" target="_blank" rel="noreferrer">Instagram ↗</a>
+            <a href="https://www.instagram.com/dwong.pics/" target="_blank" rel="noreferrer">Photo Instagram ↗</a>
+          </nav>
+          <a href="#main">Back to top ↑</a>
+        </div>
       </div>
-      <nav aria-label="Social links">
-        <a href="https://www.linkedin.com/in/davidwongg/" target="_blank" rel="noreferrer">LinkedIn</a>
-        <a href="https://github.com/dmwong25" target="_blank" rel="noreferrer">GitHub</a>
-        <a href="https://www.instagram.com/davidwong.25/" target="_blank" rel="noreferrer">Personal Instagram</a>
-        <a href="https://www.instagram.com/dwong.pics/" target="_blank" rel="noreferrer">Photography Instagram</a>
-      </nav>
-      <a class="return-link" href="#top">Back to top</a>
     </footer>
     <!-- END SHARED FOOTER -->
   </body>

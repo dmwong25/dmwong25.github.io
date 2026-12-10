@@ -40,3 +40,15 @@ The follow-up removed the filmstrip prompt and gesture tips, moved the next-song
 The Sony Alpha 6700 link on Listening returned an access-denied page in Chrome. The camera card now links to Sony’s ILCE-6700 specifications. Following the updated link from the phone layout opened the model’s specifications.
 
 The reviewer exercised all seven routes, including recovery from a nested missing URL. Keyboard navigation, reduced motion, gallery selection, song picker retry, and postcard sharing passed. A shared photograph and song produced the same JPEG in a fresh browser session. Automated accessibility checks reported no violations on the tested desktop and phone layouts. A separate phone-width WebKit check covered navigation, recovery, the song picker and the 1800 × 1200 postcard export. Phone testing used browser simulations.
+
+### Fullscreen travel atlas
+
+The map first clipped the header on direct navigation and placed a seam across the relief. The new terrain uses Natural Earth polygon data and locally rendered detail tiles. The fullscreen layout removes the page index and moves search, year selection and navigation onto the map. Selecting a place opens a dismissible overlay. Its bounds are reserved when centering a pin or fitting a story. The first portrait overview showed only the Americas at 1141 × 1301. Widening the initial extent brought Asia, Australia and both Americas into view.
+
+The local Edge suite exercised the story reader, map links, dragging, detail tiles, empty search, blocked base imagery, year filters, panel dismissal, nearby photographs, postcards and gallery return links at 1440, 390 and 320 pixels. The reviewer checked the concert photo and both the Iguazú and Hakone story maps at those widths and 1141 × 1301. Phone layouts used browser emulation. The offline review page was tested separately with synthetic data, including saved choices, a manual addition and a selected-only export.
+
+### Flat map and location photographs
+
+The revised map uses flat water, land and visited-region colors. The reviewer found no visible terrain texture, grid or tile seams at overview and detail scales. Zooming twice with Vienna open on a phone previously moved its marker under the toolbar. Button and keyboard zoom now keep a visible selected pin in the available area, while pointer zoom retains its original anchor. Hidden markers also clear their selected state.
+
+The local Edge checks passed at 1440, 390 and 320 pixels, including regional filtering, year-specific photo fallback, the full-size photograph dialog and Escape. The reviewer verified the Capitola link in both directions between the map and the gallery and checked the Berkeley cover at all three widths. Mobile checks used emulated viewports.

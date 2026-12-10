@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Private place review</title>
+<style>
+* { box-sizing:border-box; }
+body { max-width:1100px; margin:0 auto; padding:32px clamp(16px,4vw,50px) 100px; background:#faf9f4; color:#203b45; font:16px/1.5 system-ui,sans-serif; }
+small, .eyebrow, output { font:13px/1.55 ui-monospace,monospace; color:#455d63; }
+h1 { font:normal clamp(42px,6vw,76px)/1 Georgia,serif; letter-spacing:-.045em; margin:20px 0; }
+p { max-width:72ch; }
+h2 { font:normal 30px Georgia,serif; margin:32px 0 10px; }
+input, select, button { font:inherit; padding:9px 12px; border:1px solid #98a6a6; color:inherit; min-width:0; min-height:44px; background:white; border-radius:3px; }
+button { cursor:pointer; }
+button:hover, button:focus-visible { border-color:#943522; outline:1px solid #943522; }
+button[aria-pressed=true], .save { background:#224852; color:white; }
+button:disabled { opacity:.6; cursor:default; }
+.tools, .row, .actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.tools { padding:15px 0; border-block:1px solid #a5b1b0; margin-top:32px; }
+.tools input { flex:1 1 175px; }
+.row { border-bottom:1px solid #cbd2cf; padding:14px 0; }
+.row>div:first-child { flex:1 1 220px; }
+b, small { display:block; }
+.row>input { flex:1 1 178px; max-width:280px; }
+.actions { gap:6px; }
+footer { background:#faf9f4; position:sticky; bottom:0; padding:14px 0; border-top:1px solid #98a6a6; margin-top:30px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+footer output { flex:1 1 200px; }
+summary { padding:16px 0; cursor:pointer; }
+details input { flex:1 1 100px; }
+details input[type=number] { max-width:120px; }
+#notice { color:#863924; }
+@media(max-width:620px){.row>input { max-width:none; flex-basis:100%; }.row>div:first-child { flex-basis:100%; }.tools select { max-width:100%; } footer { position:static; } }
+</style>
+</head>
+<body>
+<div class="eyebrow">David Wong / Local file only</div>
+<h1>Where was this?</h1>
+<p id="summary"></p>
+<p>These are the nearest towns to the locations saved in your photos. A suburb, airport or border town can stand in for a larger destination. Use the name you want on your map, then choose <b style="display:inline">Include</b>. Unmarked rows stay private.</p>
+<details>
+<summary>Add a missing stop</summary>
+<form class="actions" id="manual">
+<input name="city" aria-label="City or region" placeholder="City or region" maxlength="80" required>
+<input name="country" aria-label="Country" placeholder="Country" maxlength="60" required>
+<input name="year" type="number" aria-label="Year" placeholder="Year" min="1900" max="2100" required>
+<button>Add stop</button>
+</form>
+</details>
+<div class="tools">
+<input id="search" type="search" aria-label="Search places" placeholder="Search city, state or country">
+<select id="year" aria-label="Filter by year"><option value="">All years</option></select>
+<select id="status" aria-label="Filter by decision">
+<option value="">All places</option><option value="new">Undecided</option><option value="include">Included</option><option value="skip">Skipped</option>
+</select>
+</div>
+<div id="notice" role="status"></div>
+<div id="list"></div>
+<footer>
+<output id="count" aria-live="polite"></output>
+<button id="export" class="save">Save selected places</button>
+</footer>
+<p><small>The file you save contains only the place names, region codes, countries and years you included. Nothing is published automatically. Share the saved JSON when you want to update the site. Your choices stay in this browser when local storage is available. Keep the review page private.</small></p>
+<small>City estimates adapted from GeoNames, geonames.org, CC BY 4.0. License at creativecommons.org/licenses/by/4.0/</small>
+<script type="application/json" id="data">__PRIVATE_LOCAL_REPORT__</script>
+<script>
+const $ = id => document.getElementById(id);
+const catalog = JSON.parse($("data").textContent);
+const {indexed,geotagged=0,no_city_nearby=0} = catalog.summary;
+const format = n => n.toLocaleString("en-US");
+$("summary").textContent = format(indexed)+" visible library items examined. "+format(geotagged)+" photos had readable GPS. "+format(no_city_nearby)+" were more than 40 km from an indexed city. Photos without GPS won’t appear here.";
+let saved = {manual:[],choices:{}};
+const key = "portfolio.city.review.v1";
+const warn = () => $("notice").textContent = "Local storage is unavailable. Save your selection before closing this page.";
+try { saved = JSON.parse(localStorage.getItem(key)) || saved; } catch { warn(); }
+function save() {
+  try { localStorage.setItem(key,JSON.stringify(saved)); } catch { warn(); }
+  count();
+}
+const display = new Intl.DisplayNames(["en"],{type:"region"});
+const countryName = row => /^[A-Z]{2}$/.test(row.country) ? display.of(row.country) : row.country;
+const id = row => JSON.stringify([row.city,row.region,row.country,row.year,row.manual || false]);
+const choice = row => saved.choices[id(row)] || {name:row.city,status:"new"};
+const records = () => [...saved.manual,...catalog.candidates];
+const selected = () => records().filter(row => choice(row).status === "include");
+const fold = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const node = (tag,value) => { const el = document.createElement(tag); el.textContent = value; return el; };
+function count() {
+  const n = selected().length;
+  $("count").textContent = $("list").querySelectorAll(".row").length+" shown · "+n+" included";
+  $("export").disabled = !n;
+}
+function years() {
+  const active = $("year").value;
+  $("year").length=1;
+  for(const year of [...new Set(records().map(row => row.year))].sort().reverse()) $("year").add(new Option(year,year));
+  $("year").value=active;
+}
+function render() {
+  const list = $("list");
+  list.replaceChildren();
+  const query = fold($("search").value);
+  const filtered = records().filter(row => (!$("year").value || row.year === $("year").value) &&
+    (!$("status").value || choice(row).status === $("status").value) &&
+    fold([row.city, row.country, countryName(row), row.region, choice(row).name].join(" ")).includes(query));
+  filtered.sort((a,b) => b.year.localeCompare(a.year) || b.count-a.count || a.city.localeCompare(b.city));
+  let year;
+  for(const row of filtered) {
+    if(year !== row.year) { year=row.year; list.append(node("h2",year)); }
+    const item = node("div",""), label = node("div",""), controls = node("div","");
+    item.className="row";
+    controls.className="actions";
+    label.append(node("b",row.city),node("small",[countryName(row),row.region,row.manual?"Added by hand":row.count+(row.count===1?" photo":" photos")].filter(Boolean).join(" · ")));
+    const input = document.createElement("input");
+    input.setAttribute("aria-label","Preferred name for "+row.city+" in "+year);
+    input.value=choice(row).name;
+    input.maxLength=80;
+    input.oninput = () => { saved.choices[id(row)]={...choice(row),name:input.value.trim()||row.city}; save(); };
+    for(const [status,title] of [["include","Include"],["skip","Skip"]]) {
+      const button = node("button",title);
+      button.setAttribute("aria-pressed",String(choice(row).status===status));
+      button.onclick = () => {
+        const next = choice(row).status===status?"new":status;
+        saved.choices[id(row)]={...choice(row),status:next};
+        save();
+        if($("status").value) render();
+        else [...controls.children].forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.state===next)));
+      };
+      button.dataset.state=status;
+      controls.append(button);
+    }
+    item.append(label,input,controls);
+    list.append(item);
+  }
+  if(!filtered.length) list.append(node("p","No matches. Try a different year or search."));
+  count();
+}
+$("manual").onsubmit = event => {
+  event.preventDefault();
+  const fields = new FormData(event.target);
+  const row={city:fields.get("city").trim(),region:"",country:fields.get("country").trim(),year:fields.get("year"),manual:true,count:0};
+  if(!row.city || !row.country) return;
+  if(!saved.manual.some(old=>id(row)===id(old))) saved.manual.push(row);
+  saved.choices[id(row)]={name:row.city,status:"include"};
+  event.target.reset();
+  save(); years();
+  $("year").value=row.year; $("search").value=row.city; $("status").value="include"; render();
+};
+$("export").onclick = () => {
+  const rows = selected().map(row => ({city:choice(row).name,region:row.region,country:row.country,year:row.year}));
+  const unique = [...new Map(rows.map(row=>[JSON.stringify(row),row])).values()];
+  const url = URL.createObjectURL(new Blob([JSON.stringify(unique,null,2)],{type:"application/json"}));
+  const link = document.createElement("a");
+  link.download="selected-places.json"; link.href=url; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+};
+for(const filter of ["search","status","year"]) $(filter).oninput=render;
+years(); render();
+</script>
+</body>
+</html>

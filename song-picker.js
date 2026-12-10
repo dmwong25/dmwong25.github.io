@@ -87,6 +87,7 @@ const picker =
   document.querySelector("[data-song-picker]");
 if (picker) {
   picker.hidden = false;
+  const musicCard = picker.querySelector("[data-music-card]");
   const button = picker.querySelector("[data-pick-song]");
   const status = picker.querySelector("[data-picker-status]");
   const result = picker.querySelector("[data-song-result]");
@@ -141,12 +142,18 @@ if (picker) {
         if (index) artists.append(", ");
         artists.append(link(artist.name, artist.url));
       });
-      const listen = link("Listen on Spotify", track.url);
+      const listen = link("Listen ↗", track.url);
       listen.className = "text-link";
       copy.append(heading, artists, listen);
       result.replaceChildren(artwork, copy);
-      result.hidden = false;
-      button.firstChild.textContent = "Pick another song ";
+      if (musicCard) {
+        const card = new URL(musicCard.href);
+        card.searchParams.set("song", track.url.split("/").at(-1));
+        musicCard.href = card;
+        musicCard.hidden = false;
+      }
+      picker.dispatchEvent(new CustomEvent("song:draw", { detail: track }));
+      button.textContent = "Pick another song ↻";
       status.replaceChildren();
       const announcement = document.createElement("span");
       announcement.className = "sr-only";
@@ -157,7 +164,7 @@ if (picker) {
       );
     } catch {
       status.textContent = "The songs couldn’t load. Please try again.";
-      button.firstChild.textContent = "Try again ";
+      button.textContent = "Try again ↻";
     } finally {
       button.removeAttribute("aria-disabled");
     }

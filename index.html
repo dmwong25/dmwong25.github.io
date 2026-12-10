@@ -7,11 +7,18 @@
       name="description"
       content="David Wong is a data analyst and photographer in Silicon Valley. Explore his work in data, automation, software, and photography."
     />
-    <meta name="theme-color" content="#cedbe3" />
+    <meta name="theme-color" content="#244054" />
     <title>David Wong · Work & Photography</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&family=DM+Mono:wght@300;400;500&family=Newsreader:ital,wght@0,400;1,500&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="./styles.css" />
     <script src="./site.js" defer></script>
+    <script src="./portfolio.js" type="module"></script>
     <link rel="canonical" href="https://dmwong25.github.io/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="David Wong" />
@@ -23,19 +30,16 @@
     <meta property="og:url" content="https://dmwong25.github.io/" />
     <meta
       property="og:image"
-      content="https://dmwong25.github.io/assets/photos/frame-49.webp"
+      content="https://dmwong25.github.io/assets/photos/frame-66.webp"
     />
     <meta
       property="og:image:alt"
-      content="Confetti at a wave to earth concert, photographed by David Wong"
+      content="A lifeguard tower on an empty beach photographed by David Wong"
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preload" href="./assets/fonts/radley-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./theme.css?v=field-print" />
-    <link rel="stylesheet" href="./home-photos.css" />
-    <link rel="stylesheet" href="./homepage-shelf.css" />
-    <link rel="stylesheet" href="./postcard.css" />
-    <script type="module" src="./postcard.js"></script>
+    <link rel="stylesheet" href="./theme.css" />
+    <link rel="stylesheet" href="./portfolio.css" />
+    <link rel="stylesheet" href="./interiors.css" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -61,171 +65,129 @@
       }
     </script>
   </head>
-  <body>
+  <body class="home">
     <a class="skip-link" href="#main">Skip to content</a>
 
     <!-- SHARED HEADER -->
-    <header class="site-nav" id="top" tabindex="-1">
-      <nav aria-label="Main navigation">
-        <ul>
-          <li><a href="./index.html" aria-current="page">Home</a></li>
-          <li><a href="./work.html">Work</a></li>
-          <li><a href="./archive.html">Photos</a></li>
-          <li><a href="./about.html">About</a></li>
-          <li><a href="./notes.html">Notes</a></li>
-          <li><a href="./recommendations.html">Listening</a></li>
-          <li class="contact-item"><a href="#contact">Contact</a></li>
-        </ul>
+    <header class="masthead" data-nav>
+      <a class="monogram" href="./index.html" aria-label="David Wong home">dw</a>
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav" hidden>Menu <span aria-hidden="true"></span></button>
+      <nav id="main-nav" aria-label="Main navigation">
+        <a href="./work.html">Work</a>
+        <a href="./stories.html#map">Photos</a>
+        <a href="./about.html">About</a>
+        <a href="./notes.html">Notes</a>
+        <a href="./recommendations.html">Favorites</a>
+        <a href="#contact">Contact <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
     <!-- END SHARED HEADER -->
 
     <main id="main" tabindex="-1">
-      <section class="projection" aria-labelledby="intro-title">
-        <div class="folio-intro">
-          <div class="projection-title">
-            <h1 id="intro-title">David Wong</h1>
-            <p>I work with data in Silicon Valley. I started taking photographs in a black-and-white film class at Pomona.</p>
-          </div>
-          <div class="proof-index">
-            <nav class="proof-strip" aria-label="Choose a photograph">
-              <a href="#proof-56" aria-label="Show On the rocks" title="On the rocks"><img src="./assets/photos/small/frame-56.webp" width="1200" height="1800" alt="" /></a>
-              <a href="#proof-49" aria-label="Show wave to earth, live" title="wave to earth, live"><img src="./assets/photos/small/frame-49.webp" width="1280" height="853" alt="" /></a>
-              <a href="#proof-09" aria-label="Show Moonlit shoreline" title="Moonlit shoreline"><img src="./assets/photos/small/frame-09.webp" width="1800" height="1200" alt="" /></a>
-              <a href="#proof-67" aria-label="Show After dark" title="After dark"><img src="./assets/photos/small/frame-67.webp" width="1800" height="1200" alt="" /></a>
-              <a href="#proof-66" aria-label="Show Lifeguard tower" title="Lifeguard tower"><img src="./assets/photos/small/frame-66.webp" width="1800" height="1200" alt="" /></a>
-            </nav>
-            <a class="projection-archive" href="./archive.html">Photo archive</a>
-          </div>
+      <section class="exposures" aria-label="Selected photographs" aria-roledescription="carousel">
+        <div class="exposure-art">
+          <img src="./assets/photos/frame-66.webp" width="1800" height="1200" fetchpriority="high" alt="A turquoise lifeguard tower on an empty beach beside breaking waves" style="object-position: 30% 50%" />
         </div>
-        <div class="folio-print">
-          <div class="reel" data-reel tabindex="0" role="region" aria-label="Selected photographs">
-            <figure class="reel-frame" id="proof-56">
-              <a href="./archive.html#frame-56">
-                <img src="./assets/photos/frame-56.webp" alt="A person sitting on a broad rock arch against a deep blue sky"
-                  srcset="./assets/photos/small/frame-56.webp 640w, ./assets/photos/frame-56.webp 1200w"
-                  sizes="(max-width: 700px) 78vw, (max-width: 1280px) 52vw, 690px"
-                  width="1200" height="1800" />
-              </a>
-              <figcaption><span>On the rocks</span><span>March 2025</span></figcaption>
-            </figure>
-            <figure class="reel-frame" id="proof-49" data-start>
-              <a href="./archive.html#frame-49">
-                <img src="./assets/photos/frame-49.webp" alt="Confetti above the stage and audience at a wave to earth concert"
-                  srcset="./assets/photos/small/frame-49.webp 640w, ./assets/photos/frame-49.webp 1280w"
-                  sizes="(max-width: 700px) 78vw, (max-width: 1280px) 52vw, 690px"
-                  width="1280" height="853" fetchpriority="high" />
-              </a>
-              <figcaption><span>wave to earth, live</span><span>September 2026</span></figcaption>
-            </figure>
-            <figure class="reel-frame" id="proof-09">
-              <a href="./archive.html#frame-09">
-                <img src="./assets/photos/frame-09.webp" alt="Long-exposure figures standing along a moonlit shoreline"
-                  srcset="./assets/photos/small/frame-09.webp 640w, ./assets/photos/frame-09.webp 1800w"
-                  sizes="(max-width: 700px) 78vw, (max-width: 1280px) 52vw, 690px"
-                  width="1800" height="1200" />
-              </a>
-              <figcaption><span>Moonlit shoreline</span><span>August 2024</span></figcaption>
-            </figure>
-            <figure class="reel-frame" id="proof-67">
-              <a href="./archive.html#frame-67">
-                <img src="./assets/photos/frame-67.webp" alt="Turquoise stained-glass lamps above a warmly lit bar and bartender"
-                  srcset="./assets/photos/small/frame-67.webp 640w, ./assets/photos/frame-67.webp 1800w"
-                  sizes="(max-width: 700px) 78vw, (max-width: 1280px) 52vw, 690px"
-                  width="1800" height="1200" />
-              </a>
-              <figcaption><span>After dark</span><span>June 2025</span></figcaption>
-            </figure>
-            <figure class="reel-frame" id="proof-66">
-              <a href="./archive.html#frame-66">
-                <img src="./assets/photos/frame-66.webp" alt="A turquoise lifeguard tower on an empty beach beside breaking waves"
-                  srcset="./assets/photos/small/frame-66.webp 640w, ./assets/photos/frame-66.webp 1800w"
-                  sizes="(max-width: 700px) 78vw, (max-width: 1280px) 52vw, 690px"
-                  width="1800" height="1200" />
-              </a>
-              <figcaption><span>Lifeguard tower</span><span>June 2026</span></figcaption>
-            </figure>
+        <div class="signature">
+          <h1>David <em>Wong</em></h1>
+          <p>Data analyst at <a href="./work.html#pwc">PwC</a> &amp; photographer in Silicon Valley</p>
+        </div>
+        <div class="exposure-controls">
+          <div class="transport">
+            <button type="button" data-step="-1" hidden aria-label="Previous photograph"><svg width="27" height="20" viewBox="0 0 27 20" fill="none" aria-hidden="true"><path d="M26 10H2m8-8-8 8 8 8"/></svg></button>
+            <div aria-live="polite" aria-atomic="true"><span data-counter hidden>01 / 06</span><a href="./archive.html#frame-66" data-caption>Lifeguard tower</a></div>
+            <button type="button" data-step="1" hidden aria-label="Next photograph"><svg width="27" height="20" viewBox="0 0 27 20" fill="none" aria-hidden="true"><path d="M1 10h24M17 2l8 8-8 8"/></svg></button>
           </div>
-          <div class="reel-bar">
-            <div class="reel-controls" data-reel-controls hidden>
-              <button type="button" aria-label="Previous photograph" data-reel-prev><svg class="mark" aria-hidden="true" width="24" height="24"><use href="./assets/marks.svg#right"></use></svg></button>
-              <span class="reel-position" role="status" aria-atomic="true"></span>
-              <button type="button" aria-label="Next photograph" data-reel-next><svg class="mark" aria-hidden="true" width="24" height="24"><use href="./assets/marks.svg#right"></use></svg></button>
-            </div>
-            <button type="button" class="postcard-trigger" data-make-postcard hidden>Make a postcard</button>
-          </div>
+          <a class="explore" href="#explore" aria-label="Explore David’s work and interests"><svg width="22" height="26" viewBox="0 0 22 26" fill="none" aria-hidden="true"><path d="M11 1v23M3 16l8 8 8-8"/></svg></a>
+          <button type="button" data-pair hidden><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Pair a song</button>
+        </div>
+        <p class="cover-error" role="status"></p>
+      </section>
+      <section class="directory" id="explore" aria-labelledby="work-heading">
+        <div class="section-label"><h2 id="work-heading">Selected work</h2><a href="./work.html">All work ↗</a></div>
+        <div class="work-list">
+          <a href="./work.html#pwc"><h3>PwC</h3><p>Revenue automation and data analysis</p><span aria-hidden="true">↗</span></a>
+          <a href="./work.html#jimoa"><h3>Jimoa</h3><p>An iPhone app for sharing songs and the places they remind you of</p><span aria-hidden="true">↗</span></a>
+          <a href="./work.html#musicmap"><h3>MusicMap</h3><p>A map of songs and the stories behind them</p><span aria-hidden="true">↗</span></a>
         </div>
       </section>
-      <div class="home-shelf" id="explore">
-        <section class="shelf-single" aria-labelledby="record-label">
-          <div class="shelf-single-object">
-            <div class="single-pack" aria-hidden="true">
-              <span class="single-vinyl"></span>
-              <span class="single-jacket" data-sleeve-art></span>
-            </div>
-            <button class="single-flip" type="button" data-next-track aria-controls="shelf-tracks" aria-label="Flip record to the next song" title="Next song" hidden>
-              <svg class="mark" aria-hidden="true" width="20" height="20"><use href="./assets/marks.svg#cycle"></use></svg>
-            </button>
-          </div>
-          <div class="single-copy">
-            <h2 id="record-label">On repeat</h2>
-            <div class="shelf-tracks" id="shelf-tracks" aria-live="polite" aria-atomic="true">
-              <a data-album-track data-artist="wave to earth" href="https://open.spotify.com/track/4Vgo0GZymPNbC6reJGXqwI" target="_blank" rel="noreferrer" aria-label="Listen to heaven and hell on Spotify">heaven and hell</a>
-              <a data-album-track data-artist="wave to earth" data-cover="flaws" href="https://open.spotify.com/track/5mtTAScDytxMMqZj14NmlN" target="_blank" rel="noreferrer" aria-label="Listen to love. on Spotify" hidden>love.</a>
-              <a data-album-track data-artist="wave to earth" href="https://open.spotify.com/track/2tBaswRea2Mw9eUrDdVtAD" target="_blank" rel="noreferrer" aria-label="Listen to cherry flavoured love inside your heart on Spotify" hidden>cherry flavoured love inside your heart</a>
-              <a data-album-track data-artist="wave to earth" href="https://open.spotify.com/track/17XBhgSj3sXbVtyAdc0b7K" target="_blank" rel="noreferrer" aria-label="Listen to closing. on Spotify" hidden>closing.</a>
-            </div>
-            <p class="record-artist">wave to earth</p>
-            <a class="shelf-listening-link" href="./recommendations.html">Listening room</a>
-          </div>
-        </section>
-        <div class="shelf-writing">
-          <section>
-            <h2><a href="./notes.html#learning-on-film">From film to digital <svg class="mark" aria-hidden="true" width="18" height="18"><use href="./assets/marks.svg#right"></use></svg></a></h2>
-            <p>From pinhole cameras and darkroom prints to the Ricoh GR III HDF and Sony a6700 I shoot with today.</p>
-          </section>
-          <section>
-            <h2><a href="./work.html#pwc">My work at PwC <svg class="mark" aria-hidden="true" width="18" height="18"><use href="./assets/marks.svg#right"></use></svg></a></h2>
-            <p>I build revenue models and turn Alteryx workflows into Python tools.</p>
-          </section>
+      <section class="after-hours" aria-labelledby="outside-heading">
+        <a href="./archive.html#frame-49"><img src="./assets/photos/frame-49.webp" width="1280" height="853" loading="lazy" alt="Confetti above the stage at a wave to earth concert" /></a>
+        <div>
+          <h2 id="outside-heading">Outside of work</h2>
+          <p>I started taking photos in a black-and-white film class at Pomona, where I also played varsity golf. I now shoot with a Ricoh GR III HDF and a Sony Alpha 6700.</p>
+          <nav aria-label="Interests">
+            <a href="./stories.html#map">Explore the map ↗</a>
+            <a href="./archive.html#photo-archive">Browse all photos ↗</a>
+            <a href="./stories.html">Photo stories ↗</a>
+            <a href="./archive.html?postcard=frame-49#postcard">Make a postcard ↗</a>
+            <a href="./recommendations.html#song-picker" data-listen id="listening">Pick a song ↗</a>
+            <button type="button" data-play hidden>Play a hole of golf ↗</button>
+          </nav>
+        </div>
+      </section>
+    </main>
+    <dialog class="sheet" id="pairing" aria-labelledby="pair-title">
+      <header><h2 id="pair-title">A song for this frame</h2><button type="button" aria-label="Close song pairing" data-dismiss>×</button></header>
+      <figure class="pair-photo"><img width="640" height="427" alt="" /><figcaption></figcaption></figure>
+      <div data-song-picker hidden>
+        <div class="song-result" data-song-result></div>
+        <p class="song-picker-status" role="status" data-picker-status></p>
+        <div class="sheet-actions">
+          <button type="button" data-pick-song>Pick a song</button>
+          <a href="./archive.html?postcard=frame-66#postcard" data-send-frame>Make a postcard ↗</a>
         </div>
       </div>
-    </main>
-
-    <dialog class="postcard-dialog" id="postcard" aria-labelledby="postcard-title">
-      <header>
-        <h2 id="postcard-title" tabindex="-1" autofocus>Your postcard</h2>
-        <form method="dialog"><button class="postcard-close" type="submit">Close</button></form>
-      </header>
-      <canvas width="1800" height="1200" role="img" aria-label="Photographic postcard"></canvas>
-      <div class="postcard-pair">
-        <label>Photograph<select name="print"></select></label>
-        <label>Song<select name="song"></select></label>
+    </dialog>
+    <dialog class="sheet" id="golf" aria-labelledby="golf-title">
+      <header><h2 id="golf-title">One short putt</h2><button type="button" aria-label="Close golf" data-dismiss>×</button></header>
+      <p>Tap the green to aim or use the sliders. Can you sink it in two?</p>
+      <svg class="green" viewBox="0 0 500 230" role="img" aria-label="The ball starts at the lower left. Aim for the cup at the upper right.">
+        <rect width="500" height="230" fill="#b5cbb7"/>
+        <path d="M-25 97Q-10 15 114 33T324 22T525 -3V241H-25Z" fill="#a7bfa9"/>
+        <path d="M-28 186Q-5 74 112 72T294 53T516 24V230H-28Z" fill="#92b4a0"/>
+        <path d="M-50 140Q19 60 130 57T309 33T555 18M0 119Q14 54 127 46T304 29T516 11" stroke="#fff" stroke-opacity=".33" fill="none" />
+        <line data-aim stroke="#213d39" stroke-width="2" stroke-dasharray="4 5"/>
+        <circle data-target fill="none" r="7" stroke="#213d39" stroke-width="1.8"/>
+        <g data-cup><ellipse ry="7" rx="12" fill="#14342e"/><path d="M0 0v-56" stroke="#fefefa" stroke-width="2"/><path d="M1-56 33-45 1-34Z" fill="#a94332"/></g>
+        <circle data-ball r="7" fill="white" stroke="#2c5149" stroke-width="1"/>
+      </svg>
+      <p role="status" data-score></p>
+      <div class="sliders">
+        <label>Angle <output data-degrees></output><input aria-label="Angle" type="range" min="-180" max="180" value="-10" /></label>
+        <label>Power <output data-power></output><input aria-label="Power" type="range" min="1" max="100" value="48" /></label>
       </div>
-      <div class="postcard-actions">
-        <a class="postcard-save" data-save-card hidden>Save image</a>
-        <button type="button" data-copy-card>Copy link</button>
-        <a data-listen-card target="_blank" rel="noreferrer">Listen on Spotify</a>
+      <div class="sheet-actions">
+        <button data-putt type="button">Putt</button>
+        <button data-reset type="button">Restart</button>
       </div>
-      <p class="postcard-status" role="status" aria-atomic="true"></p>
-      <input class="postcard-link-field" type="url" aria-label="Postcard link" readonly hidden />
     </dialog>
 
     <!-- SHARED FOOTER -->
-    <footer class="site-footer" id="contact" tabindex="-1" aria-labelledby="contact-heading">
-      <div class="footer-contact">
-        <h2 id="contact-heading">Contact</h2>
-        <a href="mailto:davidmwong2021@gmail.com">davidmwong2021@gmail.com</a>
-        <button type="button" data-copy-email hidden>Copy email</button>
-        <span role="status" aria-atomic="true" data-copy-email-status></span>
+    <footer class="colophon" id="contact">
+      <div class="folio-width">
+        <div class="contact-line">
+          <div>
+            <h2>Get in <em>touch</em></h2>
+            <p class="folio-label">Silicon Valley, CA <span data-local-clock></span></p>
+          </div>
+          <div class="footer-contact">
+            <a href="mailto:davidmwong2021@gmail.com">davidmwong2021@gmail.com ↗</a>
+            <button type="button" data-copy-email hidden>Copy email</button>
+            <p role="status" data-copy-email-status></p>
+          </div>
+        </div>
+        <div class="credits">
+          <a href="./index.html">© David Wong <span data-year>2026</span></a>
+          <nav aria-label="Social links">
+            <a href="https://www.linkedin.com/in/davidwongg/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+            <a href="https://github.com/dmwong25" target="_blank" rel="noreferrer">GitHub ↗</a>
+            <a href="https://www.instagram.com/davidwong.25/" target="_blank" rel="noreferrer">Instagram ↗</a>
+            <a href="https://www.instagram.com/dwong.pics/" target="_blank" rel="noreferrer">Photo Instagram ↗</a>
+          </nav>
+          <a href="#main">Back to top ↑</a>
+        </div>
       </div>
-      <nav aria-label="Social links">
-        <a href="https://www.linkedin.com/in/davidwongg/" target="_blank" rel="noreferrer">LinkedIn</a>
-        <a href="https://github.com/dmwong25" target="_blank" rel="noreferrer">GitHub</a>
-        <a href="https://www.instagram.com/davidwong.25/" target="_blank" rel="noreferrer">Personal Instagram</a>
-        <a href="https://www.instagram.com/dwong.pics/" target="_blank" rel="noreferrer">Photography Instagram</a>
-      </nav>
-      <a class="return-link" href="#top">Back to top</a>
     </footer>
     <!-- END SHARED FOOTER -->
   </body>

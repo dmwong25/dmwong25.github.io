@@ -52,11 +52,12 @@ try {
   );
   assert.equal((await read(port, "/assets")).status, 404);
   const navigation = { Accept: "text/html" };
-  for (const path of ["/old/projects/drawing.html", "/old/notes/"]) {
+  for (const path of ["/old/projects/drawing.html", "/old/notes/", "/nested/missing-page"]) {
     const missing = await read(port, path, navigation);
     assert.equal(missing.status, 404);
     assert.match(missing.headers["content-type"], /^text\/html/);
-    assert.match(missing.body, /<h1>Page not found<\/h1>/);
+    assert.match(missing.body, /<title>Page not found/);
+    assert.match(missing.body, /<h1\b[^>]*>Lost <em>the link\?<\/em><\/h1>/);
   }
   const missingImage = await read(port, "/absent.webp", navigation);
   assert.equal(missingImage.status, 404);

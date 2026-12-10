@@ -1,55 +1,73 @@
-# David Wong — personal site
+# David Wong’s personal site
 
-A personal home for David Wong's work in data, software, photography, and music. The homepage is a photographic folio. Choose one of five prints from the filmstrip, flip the record to change the song, or pair them in a postcard. The photo archive offers a gallery and a compact contact sheet. Native page transitions and short reveals follow the visitor’s motion preferences.
+The portfolio uses David’s photographs, project work, and music collection. All seven main pages are static and run without a deployment build.
 
-## Run locally
+## Preview and check
 
-To iterate with a reviewer and two workers in Codex, ask “Run the next portfolio UX pass.” The [project workflow](AGENTS.md) describes assignment, independent review, and verification.
+Run `node server.mjs` and open `http://127.0.0.1:4173/`. Run `npm run check` to verify links, anchors, image dimensions, gallery inventory, shuffle behavior, putting rules, and the preview server.
 
-```powershell
-npm start
-```
+For browser tests, use Node.js 20 or later. Run `npm ci` and `npx playwright install chromium` once, then run `npm run check:ux`. To use an installed Chromium browser, set `CHROME_EXECUTABLE_PATH` to its executable path. The suite starts its own preview server and checks navigation, saved photos, song recovery and postcard sharing at desktop and phone widths. See [the project workflow](AGENTS.md) for UX passes.
 
-Then open `http://127.0.0.1:4173`.
+## Structure
 
-Node.js is the only runtime requirement. `node server.mjs` also starts the preview directly. Run `npm run check` (or `node --check site.js` and `node scripts/check.mjs`) before publishing to verify local links, anchors, image dimensions, headings, and the gallery inventory.
+- `index.html` opens with six photographs. Buttons, arrow keys, and swipes change frames. Update the sequence in `portfolio.js` and keep the first image in the HTML for immediate loading.
+- `work.html` pairs a project index with five linked entries. The Jimoa entry includes the original app preview and a TestFlight link. See `assets/projects/README.md` for image provenance.
+- Photos opens the fullscreen map at `stories.html#map`. A bare `archive.html` bookmark also opens the map when JavaScript is available. All photos opens the gallery at `archive.html#photo-archive`. Use `archive.html#main` for the featured reel. Direct frame and postcard links retain their destinations.
+- `stories.html` links travel stories, a world atlas and the postcard editor. Each story has an optional song. Use `#stories/15` or `#map/hong-kong/15` for a specific frame. The gallery viewer links mapped frames to the same place.
+- `about.html` includes a three-photo album and expandable experience, education and credential entries.
+- `notes.html` lets visitors compare a digital photo in color and grayscale and flip a sample postcard.
+- `recommendations.html` includes selections generated from `content/recommendations.json`.
 
-To run the browser regression checks, use Node.js 20 or later. Install the development dependencies and Chromium once, then repeat the last command for each UX pass.
+Keep shared headers and footers in sync across pages. The mobile menu collapses when JavaScript is available. Core links and the gallery remain usable without it. Base styles live in `styles.css`. The song artwork and editor use `theme.css`. The cover and masthead use `portfolio.css`. Page layouts and the footer use `interiors.css`. Gallery views and the photo viewer use `gallery.css`.
 
-```sh
-npm ci
-npx playwright install chromium
-npm run check:ux
-```
+`site.js` handles shared navigation, the album, project index, notes, and email copying. `gallery.js` handles the filmstrip, archive and viewer. Gallery links use stable photo IDs even when the display order changes. Visitors can pair a homepage photo with a song or start a concert postcard with their latest pick on Favorites. The postcard URL carries a frame ID and optional public track ID. The editor resolves them against the gallery and local song collection before showing a printable song credit. Recipient and message text stay in the visitor’s browser. The optional putting game uses `putting.js` for aiming and shot calculations.
 
-The browser checks start their own local preview. They exercise the homepage reel, Back navigation, recovery from an empty photo filter, retrying a failed song pick, and exporting and reopening a postcard on desktop and phone layouts. To use an installed Chrome browser, set `CHROME_EXECUTABLE_PATH` to the path of its executable.
-
-The site uses no framework or required deployment build. Six static pages share the base stylesheet, the theme, and one interaction script:
-
-- `index.html` — home
-- `work.html` — project index and write-ups
-- `archive.html` — photograph archive
-- `about.html` — bio, experience, and credentials
-- `notes.html` — short entries about photography and projects
-- `recommendations.html` — recommendations generated from `content/recommendations.json`
-
-Base layout lives in `styles.css`. Shared typography, palette and navigation live in `theme.css`. The cover and archive use `home-photos.css`. The homepage record and stories use `homepage-shelf.css`. The reading and project pages use `interior-pages.css`. The photo reel, archive filters and keyboard-accessible viewer live in `site.js`. Each page has a static navigation list with one link back to Home. Keep shared links and contact details in sync using the `SHARED HEADER` and `SHARED FOOTER` comments.
-
-The MusicMap card uses its original repository logo. The Itara image shows the current September 2026 site, not a historical screenshot of David's 2018–2023 contribution. P-5C uses decorative artwork. Repository and contribution links are included in the Work page; no unverified outcome metrics or live demos are claimed. See `assets/projects/README.md` for provenance.
-
-The core content is visible without JavaScript. JavaScript enables year and subject filtering and the photo dialog. Filters retain document order, photo links use stable frame IDs, and the viewer uses the consecutive display captions independently of the current filter. Deep links reset filters when necessary. Escape closes the viewer; arrow keys navigate; closing restores keyboard focus. Reduced-motion preferences disable animation and smooth scrolling.
-
-The homepage postcard reads its photo titles, dates and tracks directly from the folio and record sleeve. `postcard.js` draws the downloadable 1800 × 1200 JPEG in the browser. A copied link reopens the selected photo and song using their existing frame and Spotify track IDs.
+Previously shared Home links with `?print=…&song=…#postcard` open the Photos editor. Copy link shares the photo, paper color and optional song. Prepare downloads creates two 1440 × 1008 PNGs. Only the message side includes the recipient and note.
 
 ## Recommendations and notes
 
 Edit `content/recommendations.json`, then run `npm run build:recommendations` or `node scripts/build-recommendations.mjs`. Only populated categories appear. Instructions are in `content/README.md`. The current music entries come from the connected Spotify listening-history request and are a static selection, not an automatic feed or ranked list. The page contains no Spotify credentials and does not automatically play audio.
 
-Use regular Radley for page and article titles. The Home print title uses its italic. Source Sans 3 carries reading text, controls and dates. Preserve the original capitalization of names and works.
+Use sentence case throughout navigation, headings, and labels, while preserving proper names and artists' official capitalization. No stylesheet should force uppercase or lowercase text.
 
 Add notes directly to `notes.html`, using stable article IDs and a homepage link when an entry should be featured. The first entry is based on the existing biography's film-class details. Add personal observations in David's own words.
 
 ## Photography
+
+### Travel atlas
+
+Edit `places` in `photo-stories.js` to add a city or region. Use its public center, a stable slug, the years visited and approved archive frame IDs. A stop with no featured photos has `frames: [], album: true`. Put every featured frame into one story and one place, using its existing image description, month, display number and width. Run `npm run check` to catch mismatches. Avoid exact camera locations, home addresses and unverified stopovers.
+
+For one map-only photograph, keep the empty frame list and add its year and image description to `atlas-covers.js` using the place slug. Export metadata-free WebP files at `assets/atlas/covers/SLUG.webp` and `assets/atlas/covers/small/SLUG.webp`. The latter is a thumbnail for the map pin. Opening the photo shows the full composition in a dialog. Map photos leave gallery frame numbers and stories intact. When filtering to a different year, the place stays on the map with an open circle if it was visited that year. Keep source filenames, timestamps, GPS and album review notes outside the site.
+
+An existing gallery photo without a story can serve as a cover by setting `frame` in its cover entry. The map then opens the gallery, and the gallery caption links back to the pin. No separate WebP exports are needed for that stop.
+
+The fullscreen map uses an equirectangular projection. It wraps at the antimeridian and starts over the Pacific. Search by place or country, select a year, or choose a print. Map this story links the frames in photo order. Those dotted lines describe a sequence of photos, with no claim about the actual route. Try `#map/hakone/70/trip`. Close a place panel with Escape or its close button. The map accepts drag, wheel, pinch and keyboard input.
+
+Coastlines, borders and geographic labels are derived from [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) public domain data. The flat overview, intermediate map and 16 × 8 detail tiles ship with the site. Only detail tiles inside the current view are requested. There is no location permission, map API or external tile service.
+
+The region filter and shading follow the visible stops. Add confirmed visits without a date or pin to `visitedRegions` in `photo-stories.js` with map bounds in west, south, east, north order. These appear under All years only.
+
+The US counts once in the countries and regions menu. Its shading covers individual states and Washington, DC, which is counted separately as a federal district. For a state-only stop, use the state name and set `region` to `"United States"`. For a city, use `"State, US"`. When adding or removing a region, rebuild just the outlines with `node scripts/build-atlas-regions.mjs PATH_TO_INPUTS` using `ne_50m_admin_0_countries.geojson` and `ne_50m_admin_1_states_provinces.geojson` from Natural Earth.
+
+To rebuild the artwork, install `sharp` and `@napi-rs/canvas` in a local tooling environment. Run `node scripts/build-atlas.cjs PATH_TO_INPUTS` from the project root. The input directory needs these [Natural Earth GeoJSON](https://github.com/nvkelso/natural-earth-vector/tree/master/geojson) files.
+
+- `ne_10m_land.geojson`, `ne_10m_lakes.geojson`, `ne_10m_admin_0_boundary_lines_land.geojson`
+- `ne_50m_land.geojson`, `ne_50m_admin_0_boundary_lines_land.geojson`, `ne_50m_admin_1_states_provinces_lines.geojson`
+- `ne_50m_admin_0_countries.geojson`, `ne_50m_populated_places_simple.geojson`
+
+### Private photo library review
+
+These optional tools run on the owner's computer. Use Python 3.12 or later and Pillow. Install `pillow-heif` for HEIC originals. The offline place names come from [GeoNames](https://download.geonames.org/export/dump/readme.txt) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Download `cities15000.zip` and optionally `cities500.zip` from the [GeoNames export](https://download.geonames.org/export/dump/). Keep the datasets and generated reports outside the published site.
+
+1. Run `python -B scripts/check-photo-places.py` against synthetic fixtures.
+2. After iCloud for Windows finishes syncing, run `python -B scripts/icloud_places.py --cities PATH_TO_CITIES15000_ZIP --towns PATH_TO_CITIES500_ZIP`. The tool reads a snapshot of the local photo metadata catalog. It skips hidden, shared and deleted rows. If Apple changes its local format, the catalog reader may need updating.
+3. Open `~/.portfolio-private/atlas-review.html` locally. The offline page lets you rename, include, skip or manually add stops and save selected places as JSON. Local browser storage may be unavailable for file URLs. Save your selection before closing. No decisions are published automatically.
+4. For a folder of originals, run `python -B scripts/photo_places.py PATH_TO_ORIGINALS --cities PATH_TO_CITIES15000_ZIP --towns PATH_TO_CITIES500_ZIP`. The separate `~/.portfolio-private/city-candidates.json` excludes duplicate files and cloud placeholders.
+
+The nearest town within 40 km can differ from the actual destination. The smaller-town dataset is used only when the first lookup fails. Missing GPS and remote locations leave gaps. Camera metadata can also belong to an imported photo. Review the region and year before editing the public catalog. Keep the private reports and exports outside the repository.
+
+### Archive
 
 The repository contains 64 full-size optimized WebP photographs under `assets/photos/`: 61 in the gallery, one About portrait, and two previously published photographs retained for existing direct image links. The optional selected-photograph collection includes 21 images. Gallery captions run from Frame 01 through Frame 61; filenames and anchor IDs remain stable. The source photographs remain outside the project and are not used by the browser. See `assets/photos/README.md` for the processing and update workflow.
 
@@ -59,13 +77,15 @@ Responsive 640-pixel copies in `assets/photos/small/` reduce image transfers on 
 
 ## Publishing
 
-The existing GitHub Pages setup can serve these files directly. Merge the reviewed changes into the publishing branch to release them; local preview changes do not update the live website. Keep page descriptions, canonical URLs, Open Graph metadata, `robots.txt`, and `sitemap.xml` aligned if paths or the domain change. Radley and Source Sans 3 are served locally as WOFF2 files. Their SIL Open Font Licenses are included in `assets/fonts/`.
+The existing GitHub Pages setup can serve these files directly. Merge the reviewed changes into the publishing branch to release them; local preview changes do not update the live website. Keep page descriptions, canonical URLs, Open Graph metadata, `robots.txt`, and `sitemap.xml` aligned if paths or the domain change. Google Fonts are optional external resources with local fallback font stacks.
 
 ## September 2026 audit
 
 The findings, completed improvements, and content still needing David’s input are recorded in `docs/website-audit-2026-09-25.md`.
 
 The photo archive supports description/date search, year and subject filters, a selected-photograph collection, local saves, and per-photo share/email links. Image anchors work even when JavaScript is unavailable. Mark a gallery figure with `data-photo-selected` to include it in the curated collection; keep stable frame IDs when adding photos.
+
+The filmstrip is a separate edit. Each button in `archive.html` references the matching figure through `data-feature`. Its accessible label supplies the displayed title and `data-x` sets the horizontal crop position. Keep the initial caption, image and link aligned with the first button. The viewer moves through the featured sequence when opened there, or through filtered results when opened from the archive. Arrow keys navigate when fitted and pan when zoomed. Use + or - to change magnification and Escape to close.
 
 `npm run check` includes song-library validation and shuffle/failure/timeout tests, responsive-source checks, and local preview server regression checks. New photos can be added without changing a fixed count in the check script. Keep visible homepage/archive counts and documentation aligned with the gallery.
 
