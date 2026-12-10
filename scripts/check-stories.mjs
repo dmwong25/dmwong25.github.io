@@ -7,7 +7,7 @@ assert.ok(archive.includes('href="./stories.html"'), "Photos links to stories");
 assert.ok(archive.includes('href="./stories.html#map"'), "Photos links to the map");
 const work = read("work.html");
 assert.ok(work.includes("jimoa-app-preview.webp") && work.includes("https://testflight.apple.com/"), "Jimoa keeps its app preview and beta link");
-const { stories, places, songs, findFrame, project, closestStories, coverage } = await import("../photo-stories.js");
+const { stories, places, visitedRegions, songs, findFrame, project, closestStories, coverage } = await import("../photo-stories.js");
 const { covers, coverFor } = await import("../atlas-covers.js");
 for (const [id,cover] of Object.entries(covers)) {
   const item = places.find(p => p.id === id);
@@ -68,14 +68,21 @@ for (const place of places) {
 }
 assert.ok(closestStories(places.find(p => p.id === "las-vegas")).every(entry => entry.distance < 800));
 const outlines = JSON.parse(read("assets/atlas/regions.json"));
-const { states, countries } = coverage(places);
-assert.deepEqual(Object.keys(outlines).sort(), [...states,...countries.filter(name => name !== "United States")].sort());
+const { states, countries, districts } = coverage([...places, ...visitedRegions]);
+for (const { bounds: [west,south,east,north] } of visitedRegions) {
+  assert.ok(-180 <= west && west < east && east <= 180);
+  assert.ok(-90 <= south && south < north && north <= 90);
+}
+assert.deepEqual(districts, ["Washington, DC"]);
+assert.ok(states.includes("Washington") && !states.includes("Washington, DC"));
+assert.deepEqual(Object.keys(outlines).sort(), [...states,...districts,...countries.filter(name => name !== "United States")].sort());
 for (const path of Object.values(outlines)) assert.match(path, /^(M\d+ \d+l[-\d ]+Z)+$/);
-assert.deepEqual(coverage(places.filter(p => p.region.includes("Hawaiʻi"))), { states: ["Hawaiʻi"], countries: ["United States"] });
+assert.deepEqual(coverage(places.filter(p => p.region.includes("Hawaiʻi"))), { states: ["Hawaiʻi"], countries: ["United States"], districts: [] });
 assert.deepEqual(coverage(places.filter(p => p.id === "iguazu")).countries, ["Argentina", "Brazil"]);
 assert.deepEqual(coverage(places.filter(p => p.id === "singapore")).countries, ["Singapore"]);
-for (const name of ["Colorado","Ohio","Kentucky","Tennessee"]) assert.ok(states.includes(name));
-for (const name of ["Canada","Mexico","Austria"]) assert.ok(countries.includes(name));
+for (const name of ["Colorado","Ohio","Kentucky","Tennessee","Virginia","New Jersey"]) assert.ok(states.includes(name));
+for (const name of ["Canada","Mexico","Austria","Cayman Islands","United Kingdom","France","Germany",
+  "Italy","Switzerland","Netherlands","China","Australia","New Zealand"]) assert.ok(countries.includes(name));
 const labels = JSON.parse(read("assets/atlas/labels.json"));
 assert.ok(labels.countries.length >= 150 && labels.cities.length > 1000);
 for (const [name,lat,lon,zoom] of [...labels.countries,...labels.cities]) {

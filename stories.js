@@ -1,4 +1,4 @@
-import { stories, places, findFrame, postcardLink, trackLink, closestStories, regionsOf, coverage } from "./photo-stories.js";
+import { stories, places, visitedRegions, findFrame, postcardLink, trackLink, closestStories, regionsOf, coverage } from "./photo-stories.js";
 import { createMap } from "./world.js";
 import { coverFor } from "./atlas-covers.js";
 
@@ -46,11 +46,12 @@ let year = 0;
 let trip;
 const tripStrip = $(".trip-strip");
 let matches = places;
+let areaMatches = visitedRegions;
 let photoSet = [];
 let lastChapter;
 let centerMap = false;
 let chapterButtons = [];
-const fold = text => text.normalize("NFD").replace(/[\u0300-\u036fʻ’']/g, "").toLowerCase().trim();
+const fold = text => text.normalize("NFD").replace(/[\u0300-\u036fʻ’'.,]/g, "").toLowerCase().trim();
 const byYear = item => item.frames.filter(id => trip ? findFrame(id).story === trip
   : !year || findFrame(id).photo.date.endsWith(String(year)));
 const dateLabel = item => item.years.filter(y => !year || y === year).join(" · ");
@@ -91,31 +92,35 @@ reopen.onclick = () => {
   map.focus(place);
   $("[data-place-close]").focus({ preventScroll:true });
 };
+function selectResult(item) {
+  suggestions.hidden = true;
+  if (item.bounds) {
+    search.value = item.name;
+    filterPlaces();
+  } else selectPlace(item);
+  globe.focus({ preventScroll:true });
+}
 function suggest() {
   suggestions.replaceChildren();
   const value = fold(search.value);
-  suggestions.hidden = !value || matches.length < 2 || document.activeElement !== search;
+  const results = [...matches, ...areaMatches];
+  suggestions.hidden = !value || results.length < 2 || document.activeElement !== search;
   if (suggestions.hidden) return;
-  for (const item of matches.slice().sort((a,b) => a.name.localeCompare(b.name))) {
+  for (const item of results.sort((a,b) => a.name.localeCompare(b.name))) {
     const button = document.createElement("button");
     const region = document.createElement("small");
-    region.textContent = item.region;
+    region.textContent = item.bounds ? (item.region || "Region") : item.region;
     button.append(item.name,region);
-    button.onclick = () => {
-      suggestions.hidden = true;
-      selectPlace(item);
-      globe.focus({ preventScroll:true });
-    };
+    button.onclick = () => selectResult(item);
     suggestions.append(button);
   }
 }
 search.addEventListener("focus", suggest);
 search.addEventListener("keydown", e => {
-  if (e.key === "Enter" && matches.length) {
+  if (e.key === "Enter" && (matches.length || areaMatches.length)) {
     e.preventDefault();
-    suggestions.hidden = true;
-    selectPlace(matches.find(p => fold(p.name) === fold(search.value)) || matches[0]);
-    globe.focus({ preventScroll:true });
+    const results = [...matches, ...areaMatches];
+    selectResult(results.find(p => fold(p.name) === fold(search.value)) || results[0]);
   } else if (e.key === "ArrowDown" && !suggestions.hidden) {
     e.preventDefault();
     suggestions.firstChild.focus();
@@ -179,35 +184,44 @@ function showTrip() {
   };
 }
 function filterPlaces() {
-  const value = fold(search.value);
-  matches = places.filter(item => {
-    const { state, countries } = regionsOf(item);
-    if (regions.value && regions.value !== state && !countries.includes(regions.value)) return false;
-    const terms = item.name + " " + item.region + (state ? " United States USA" : "");
-    return (!year || item.years.includes(year)) && fold(terms).includes(value);
-  });
+  const query = fold(search.value);
+  const alias = visitedRegions.find(item => item.alias && fold(item.alias) === query);
+  const value = alias ? fold(alias.name) : query;
+  function matchesFilter(item) {
+    const { state, district, countries } = regionsOf(item);
+    if (regions.value && regions.value !== (state || district) && !countries.includes(regions.value)) return false;
+    const terms = [item.name, item.region, item.district, (state || district) && "United States USA"].filter(Boolean).join(" ");
+    return (!year || item.years?.includes(year)) && fold(terms).includes(value);
+  }
+  matches = places.filter(matchesFilter);
+  areaMatches = visitedRegions.filter(matchesFilter);
   const target = matches.includes(place) ? place : matches[0];
   years.value = year;
   if (target) {
-    const single = matches.length === 1;
+    const single = matches.length === 1 && !areaMatches.length;
     centerMap = single;
     const next = target === place && byYear(target).includes(current?.photo.id) ? current.photo.id : byYear(target)[0];
     choose(mapHash(target,next),true);
     if (!single) {
       setPanel(false,false);
-      if (year || value || regions.value) map.fit(matches);
+      if (year || value || regions.value) map.fit([...matches, ...areaMatches]);
       else map.reset();
     }
   } else {
+    history.replaceState(null, "", "#map");
+    document.title = (areaMatches.length === 1 ? areaMatches[0].name + " · " : "") + "Travel atlas · David Wong";
+    $("[data-mode=stories]").href = "#stories";
     showPlace();
+    map.fit(areaMatches);
   }
   suggest();
 }
 for (const value of [0, ...yearList]) {
   years.add(new Option(value || "All years",value));
 }
-const { states, countries } = coverage(places);
-for (const [label, names] of [["Countries & regions", countries], ["US states", states]]) {
+const { states, countries, districts } = coverage([...places, ...visitedRegions]);
+for (const [label, names] of [["Countries & regions", countries], ["US states", states], ["US federal district", districts]]) {
+  if (!names.length) continue;
   const group = document.createElement("optgroup");
   group.label = label + " (" + names.length + ")";
   for (const name of names) group.append(new Option(name, name));
@@ -217,6 +231,7 @@ regions.onchange = filterPlaces;
 years.onchange = () => { year = +years.value; filterPlaces(); };
 search.addEventListener("input", filterPlaces);
 function clearFilters() {
+  areaMatches = trip ? [] : visitedRegions;
   search.value = "";
   regions.value = "";
   year = 0;
@@ -255,15 +270,17 @@ function showPlace() {
   setPanel(!!count && detailRequested, false);
   reopen.textContent = place.name + " ↗";
   const prints = matches.reduce((n,item) => n + byYear(item).length + Number(!!selectedCover(item)), 0);
-  $("[data-results]").textContent = count + (count === 1 ? " place" : " places") + " · " +
-    prints + (prints === 1 ? " photograph" : " photographs");
+  const areaLabel = areaMatches.length === 1 ? areaMatches[0].name : areaMatches.length + " regions";
+  $("[data-results]").textContent = !count && areaMatches.length ? areaLabel + " · Visited" :
+    count + (count === 1 ? " place" : " places") + " · " + prints + (prints === 1 ? " photograph" : " photographs");
+  $("[data-map-hint]").hidden = !count;
   map.update(matches, place, centerMap, item => {
     const frame = (item === place ? current?.photo.id : byYear(item)[0]) || selectedCover(item)?.frame;
     if (frame) return { key: frame, src: "./assets/photos/small/frame-" + frame + ".webp" };
     if (selectedCover(item)) return { key: item.id, src: "./assets/atlas/covers/small/" + item.id + ".webp" };
-  }, trip?.frames.map(frameLocation), regions.value);
+  }, trip?.frames.map(frameLocation), regions.value, areaMatches);
   centerMap = false;
-  $(".empty-atlas").hidden = !!count;
+  $(".empty-atlas").hidden = !!count || !!areaMatches.length;
   if (!count) return;
   const cover = selectedCover(place);
   const hasPhoto = Boolean(current || cover);

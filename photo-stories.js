@@ -254,8 +254,27 @@ export const places = [
   { id: "seogwipo", name: "Seogwipo", region: "South Korea", lat: 33.3, lon: 126.6, years: [2023], frames: [], album: true },
 ];
 
+// Confirmed visits without a dated stop. Bounds frame the map (west, south, east, north)
+// and do not identify a specific town or photo location.
+export const visitedRegions = [
+  { name: "New Jersey", region: "United States", bounds: [-75.6, 38.9, -73.9, 41.4] },
+  { name: "Virginia", region: "United States", bounds: [-83.7, 36.5, -75.2, 39.5] },
+  { name: "Washington, DC", region: "United States", district: "District of Columbia", bounds: [-77.13, 38.8, -76.92, 39.02] },
+  { name: "Australia", bounds: [112.9, -43.7, 153.7, -10.6] },
+  { name: "Cayman Islands", bounds: [-81.5, 19.2, -79.7, 19.8] },
+  { name: "China", bounds: [73.5, 18, 135.1, 53.6] },
+  { name: "France", bounds: [-5.2, 41.3, 9.6, 51.2] },
+  { name: "Germany", bounds: [5.8, 47.2, 15.1, 55.1] },
+  { name: "Italy", bounds: [6.6, 35.4, 18.6, 47.1] },
+  { name: "Netherlands", bounds: [3.3, 50.7, 7.3, 53.6] },
+  { name: "New Zealand", bounds: [166.4, -47.4, 178.6, -34.3] },
+  { name: "Switzerland", bounds: [5.9, 45.8, 10.5, 47.9] },
+  { name: "United Kingdom", alias: "UK", bounds: [-8.2, 49.9, 1.8, 60.9] },
+];
+
 // Each stop can cover more than one country. State-level pins use the state as their name.
-export function regionsOf({ name, region, id }) {
+export function regionsOf({ name, region = name, id, district }) {
+  if (district) return { district: name, countries: [region] };
   if (region === "United States") return { state: name, countries: [region] };
   if (region.endsWith(", US")) {
     const state = region.includes("Hawaiʻi") ? "Hawaiʻi" : region.slice(0, -4);
@@ -265,13 +284,14 @@ export function regionsOf({ name, region, id }) {
 }
 
 export function coverage(locations) {
-  const states = new Set(), countries = new Set();
+  const states = new Set(), countries = new Set(), districts = new Set();
   for (const place of locations) {
     const region = regionsOf(place);
     if (region.state) states.add(region.state);
+    if (region.district) districts.add(region.district);
     for (const country of region.countries) countries.add(country);
   }
-  return { states: [...states].sort(), countries: [...countries].sort() };
+  return { states: [...states].sort(), countries: [...countries].sort(), districts: [...districts].sort() };
 }
 
 export function project({ lat, lon }) {

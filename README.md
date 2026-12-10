@@ -46,7 +46,9 @@ The fullscreen map uses an equirectangular projection. It wraps at the antimerid
 
 Coastlines, borders and geographic labels are derived from [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) public domain data. The flat overview, intermediate map and 16 × 8 detail tiles ship with the site. Only detail tiles inside the current view are requested. There is no location permission, map API or external tile service.
 
-The region filter and shading follow the visible stops. The US counts once in the countries and regions menu and is shaded by visited state. For a state-only stop, use the state name and set `region` to `"United States"`. For a city, use `"State, US"`. When adding or removing a state or country, rebuild just the outlines with `node scripts/build-atlas-regions.mjs PATH_TO_INPUTS` using `ne_50m_admin_0_countries.geojson` and `ne_50m_admin_1_states_provinces.geojson` from Natural Earth.
+The region filter and shading follow the visible stops. Add confirmed visits without a date or pin to `visitedRegions` in `photo-stories.js` with map bounds in west, south, east, north order. These appear under All years only.
+
+The US counts once in the countries and regions menu. Its shading covers individual states and Washington, DC, which is counted separately as a federal district. For a state-only stop, use the state name and set `region` to `"United States"`. For a city, use `"State, US"`. When adding or removing a region, rebuild just the outlines with `node scripts/build-atlas-regions.mjs PATH_TO_INPUTS` using `ne_50m_admin_0_countries.geojson` and `ne_50m_admin_1_states_provinces.geojson` from Natural Earth.
 
 To rebuild the artwork, install `sharp` and `@napi-rs/canvas` in a local tooling environment. Run `node scripts/build-atlas.cjs PATH_TO_INPUTS` from the project root. The input directory needs these [Natural Earth GeoJSON](https://github.com/nvkelso/natural-earth-vector/tree/master/geojson) files.
 

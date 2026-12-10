@@ -305,6 +305,31 @@ async function checkStoriesAndMap(page) {
   const search = $("#find-place");
   const regions = $(".atlas-regions");
   await $("#visited-areas path[data-region='Canada']").waitFor({ state: "attached" });
+  for (const area of ["Virginia","New Jersey","Washington, DC","Cayman Islands","United Kingdom","France","Germany",
+    "Italy","Switzerland","Netherlands","China","Australia","New Zealand"]) {
+    await regions.selectOption(area);
+    assert.deepEqual(await $("#visited-areas path").evaluateAll(paths =>
+      paths.filter(path => getComputedStyle(path).display !== "none").map(path => path.dataset.region)), [area]);
+    assert.equal(await $(".map-pin:visible").count(), 0);
+    assert.ok(await $(".empty-atlas").isHidden() && await $("#place-details").isHidden());
+    assert.equal(await $("[data-results]").textContent(), area + " · Visited");
+    if (area === "Washington, DC" || area === "Cayman Islands") {
+      await page.waitForFunction(name => Array.from(document.querySelectorAll(".cartography span"))
+        .some(label => label.textContent === name && !label.hidden), area);
+    }
+  }
+  await $(".atlas-years").selectOption("2024");
+  assert.ok(await $(".empty-atlas").isVisible());
+  await $("[data-reset-filters]").click();
+  await search.fill("UK");
+  assert.equal(await $("[data-results]").textContent(), "United Kingdom · Visited");
+  await search.fill("cayman");
+  assert.equal(await $("[data-results]").textContent(), "Cayman Islands · Visited");
+  for (const query of ["DC", "Washington DC", "District of Columbia"]) {
+    await search.fill(query);
+    assert.equal(await $("[data-results]").textContent(), "Washington, DC · Visited");
+  }
+  await search.fill("");
   await regions.selectOption("Canada");
   assert.equal(await $("[data-place-name]").innerText(), "British Columbia");
   assert.equal(await $("#visited-areas path").evaluateAll(paths =>

@@ -9,6 +9,7 @@ const labels = [
   ["Alaska", 63, -156, 3],
   ["California", 37, -119, 5], ["Nevada", 39, -116, 5], ["Oregon", 44, -121, 5],
   ["Utah", 39, -111, 5],
+  ["Virginia", 37.7, -78.5, 7], ["New Jersey", 40.1, -74.6, 10],
 ];
 const position = location => project(location).map(value => value / 100);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -42,8 +43,10 @@ export function createMap(container, onSelect) {
   const labelData = ([name, lat, lon, level], kind) =>
     ({ name, level, kind, coords: position({lat, lon}) });
   const names = labels.map(entry => labelData(entry, entry[3] ? "state" : entry[0].includes("Ocean") ? "ocean" : "continent"));
+  const labelsByName = new Map();
   const visibleTiles = new Map();
   let activeAreas = new Set();
+  let smallArea;
 
   function showAreas() {
     for (const path of areas.children) {
@@ -87,9 +90,22 @@ export function createMap(container, onSelect) {
 
   function drawNames(occupied) {
     const used = [];
+    const priority = labelsByName.get(smallArea?.name);
+    let labelPosition;
+    if (smallArea) {
+      const [west,south,east,north] = smallArea.bounds;
+      const [x,y] = xy(position({ lat:(north+south)/2, lon:(west+east)/2 }));
+      used.push([x,y,(east-west)*unit/720]);
+      labelPosition = [x, y - 34 - (north-south)*unit/720];
+    }
+    // Lay out the selected label before nearby cities claim its space.
+    if (priority) drawLabel(priority);
     for (const entry of names) {
+      if (entry !== priority) drawLabel(entry);
+    }
+    function drawLabel(entry) {
       const {name,level,coords,kind} = entry;
-      const [x,y] = xy(coords);
+      const [x,y] = entry === priority ? labelPosition : xy(coords);
       const size = 9 + name.length * (kind === "ocean" ? 5 : 3.9);
       if (level > view.zoom || (kind === "continent" && view.zoom >= 2)
         || x < size || x > width-size || y < 19 || y > height-19
@@ -98,7 +114,7 @@ export function createMap(container, onSelect) {
         || occupied.some(([a,b]) => Math.abs(x-a) < size+47 && Math.abs(y-b) < 64)
         || used.some(([a,b,w]) => Math.abs(x-a) < w+size+8 && Math.abs(y-b) < 31)) {
         if (entry.element) entry.element.hidden = true;
-        continue;
+        return;
       }
       if (!entry.element) {
         const label = document.createElement("span");
@@ -272,7 +288,11 @@ export function createMap(container, onSelect) {
   function fit(locations) {
     if (!locations.length || !width || !height) return;
     // The smallest longitude interval can cross the antimeridian.
-    const coords = locations.map(position).sort(([a],[b]) => a-b);
+    const coords = locations.flatMap(item => {
+      if (!item.bounds) return [position(item)];
+      const [west,south,east,north] = item.bounds;
+      return [position({lat:south,lon:west}), position({lat:north,lon:east})];
+    }).sort(([a],[b]) => a-b);
     let gap = 0, left = 0;
     coords.forEach(([x],i) => {
       const next = coords[i+1]?.[0] ?? coords[0][0]+1;
@@ -282,8 +302,9 @@ export function createMap(container, onSelect) {
     const top = Math.min(...y), bottom = Math.max(...y);
     const base = baseSize(), inset = insets();
     const above = inset.above + 53, below = inset.below + (inset.below ? 164 : 113);
+    const singleArea = locations.length === 1 && locations[0].bounds;
     const zoom = clamp(Math.min(Math.max(80,width-128-inset.right)/Math.max(.0001,1-gap)/base,
-      Math.max(65,height-above-below)*2/Math.max(.0001,bottom-top)/base),1,9);
+      Math.max(65,height-above-below)*2/Math.max(.0001,bottom-top)/base),1,singleArea ? 20 : 9);
     move(left+(1-gap)/2+inset.right/(base*zoom*2), (top+bottom)/2 + (below-above)/(base*zoom), zoom);
   }
   controls[0].onclick = () => zoomAt(1.8);
@@ -375,8 +396,15 @@ export function createMap(container, onSelect) {
         showAreas();
       }).catch(() => { /* Pins and filtering still work without the outline layer. */ });
       fetch("./assets/atlas/labels.json").then(response => response.json()).then(({countries,cities}) => {
-        for (const entry of countries) names.push(labelData(entry,"country"));
-        for (const entry of cities) names.push(labelData(entry,"city"));
+        for (const entry of countries) {
+          if (entry[0] === "Cayman Is.") entry[0] = "Cayman Islands";
+          names.push(labelData(entry,"country"));
+        }
+        for (const entry of cities) {
+          if (entry[0] === "Washington,  D.C.") entry[0] = "Washington, DC";
+          names.push(labelData(entry,"city"));
+        }
+        for (const label of names) labelsByName.set(label.name, label);
         draw();
       }).catch(() => { /* The terrain and travel pins work without supplementary labels. */ });
     }
@@ -384,11 +412,14 @@ export function createMap(container, onSelect) {
   }
   new ResizeObserver(sizing).observe(container);
 
-  function update(locations, current, center, pinPhoto, sequenceStops, region) {
+  function update(locations, current, center, pinPhoto, sequenceStops, region, areaMatches) {
     selected = current;
     items = locations;
-    const { states, countries } = coverage(items);
-    activeAreas = new Set(region && region !== "United States" && items.length ? [region] : [...states, ...countries]);
+    const visits = [...items, ...areaMatches];
+    const onlyArea = !items.length && areaMatches.length === 1 ? areaMatches[0] : null;
+    smallArea = onlyArea && onlyArea.bounds[3] - onlyArea.bounds[1] < 1 ? onlyArea : null;
+    const { states, countries, districts } = coverage(visits);
+    activeAreas = new Set(region && region !== "United States" && visits.length ? [region] : [...states, ...districts, ...countries]);
     showAreas();
     stops = sequenceStops;
     if (!stops) sequence.removeAttribute("d");
