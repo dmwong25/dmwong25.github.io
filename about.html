@@ -46,15 +46,18 @@
     <!-- SHARED HEADER -->
     <header class="masthead" data-nav>
       <a class="monogram" href="./index.html" aria-label="David Wong home">dw</a>
-      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav" hidden>Menu <span aria-hidden="true"></span></button>
-      <nav id="main-nav" aria-label="Main navigation">
-        <a href="./work.html">Work</a>
-        <a href="./stories.html#map">Photos</a>
-        <a href="./about.html" aria-current="page">About</a>
-        <a href="./notes.html">Notes</a>
-        <a href="./recommendations.html">Favorites</a>
-        <a href="#contact">Contact <span aria-hidden="true">↗</span></a>
-      </nav>
+      <div class="site-menu">
+        <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav" hidden>Menu <span aria-hidden="true"></span></button>
+        <nav id="main-nav" aria-label="Main navigation">
+          <a class="nav-home" href="./index.html">Home</a>
+          <a href="./work.html">Work</a>
+          <a href="./stories.html#map">Photos</a>
+          <a href="./about.html" aria-current="page">About</a>
+          <a href="./notes.html">Notes</a>
+          <a href="./recommendations.html">Favorites</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
     </header>
     <!-- END SHARED HEADER -->
 
@@ -77,54 +80,50 @@
             </figcaption>
           </figure>
           <div class="bio">
-            <p class="folio-label">About me / Silicon Valley, CA</p>
+            <p class="folio-label">Silicon Valley, CA</p>
             <h1 class="folio-title">I’m <em>David.</em></h1>
             <p>I’m a data analyst at <a href="./work.html#pwc">PwC</a>. I studied computer science and math at Pomona College, where I also played varsity golf.</p>
-            <p>One of the classes I took at Pomona was black-and-white film photography. These days I shoot digitally, mostly with a Ricoh GR III HDF or a Sony Alpha 6700.</p>
+            <p>I learned photography on <a href="./notes.html#learning-on-film">black-and-white film</a> at Pomona. Now I mostly shoot with a <a href="./recommendations.html#cameras">Ricoh GR III HDF or a Sony Alpha 6700</a>.</p>
             <p>Outside work, I’m building <a href="./work.html#jimoa">Jimoa</a>, an iPhone app for sharing the places and memories behind songs.</p>
-            <a class="text-link" href="./stories.html#map">Look through my photos ↗</a>
+            <a class="text-link" href="./stories.html#map">Explore my photo map</a>
           </div>
         </div>
         <section class="background-list" aria-labelledby="background-heading">
           <div>
             <h2 id="background-heading">Experience<br /> &amp; <em>education</em></h2>
-            <a class="text-link" href="https://www.linkedin.com/in/davidwongg/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+            <a class="text-link" href="https://www.linkedin.com/in/davidwongg/" target="_blank" rel="noreferrer">LinkedIn</a>
           </div>
           <div>
             <details>
               <summary><span class="folio-label">2025 to present</span>Data analyst · PwC</summary>
               <div>
-                <p>I work on revenue models, data-processing tools, and Python workflows in PwC’s DAT Tech &amp; Data team.</p>
-                <a class="text-link" href="./work.html#pwc">More about my work at PwC ↗</a>
-                <span class="folio-label">DAT Tech &amp; Data · Revenue Automation · Silicon Valley</span>
+                <p>On PwC’s DAT Tech &amp; Data team, I build revenue models and automate data processing with Python.</p>
+                <a class="text-link" href="./work.html#recast-heading">Revenue recast project</a>
               </div>
             </details>
             <details>
               <summary><span class="folio-label">2021 to 2025</span>Pomona College</summary>
               <div>
-                <p>B.A. in Computer Science, minor in Mathematics. Outside of coursework I played varsity golf and worked with P-ai, applying software engineering and AI tools to projects built for other students.</p>
-                <span class="folio-label">Major GPA: 3.83 · Cumulative GPA: 3.737 · Varsity golf</span>
+                <p>B.A. in Computer Science, minor in Mathematics. With P-ai, I helped build <a href="./work.html#p5c-events">P-5C Events</a> for students across the Claremont Colleges.</p>
+                <span class="folio-label">Major GPA 3.83 · Cumulative GPA 3.737</span>
               </div>
             </details>
             <details>
               <summary><span class="folio-label">2018 to 2023</span>Products &amp; technology manager · Itara</summary>
               <div>
-                <p>I built and maintained the organization’s online store, integrating Shopify with a storefront written in HTML, CSS, and JavaScript. I also maintained the sales and inventory systems.</p>
-                <span class="folio-label">Nonprofit e-commerce · Shopify · Web development</span>
+                <p>I built <a href="./work.html#itara">Itara’s online store</a> with Shopify, HTML, CSS and JavaScript, and maintained its sales and inventory systems.</p>
               </div>
             </details>
             <details>
-              <summary><span class="folio-label">2021</span>Mathematics tutor · Garden Learning Center</summary>
+              <summary><span class="folio-label">July to August 2021</span>Mathematics tutor · Garden Learning Center</summary>
               <div>
-                <p>I tutored elementary and middle-school students in mathematics, explaining concepts and working through practice problems with them.</p>
-                <span class="folio-label">Elementary &amp; middle school mathematics · July to August 2021</span>
+                <p>I worked through math problems with elementary and middle school students.</p>
               </div>
             </details>
             <details>
-              <summary><span class="folio-label">2025</span>Zuora Revenue 101</summary>
+              <summary><span class="folio-label">November 2025</span>Zuora Revenue 101</summary>
               <div>
-                <p>Completed Zuora University’s introductory revenue training.</p>
-                <span class="folio-label">Issued November 2025</span>
+                <p>I completed Zuora University’s introductory revenue training.</p>
               </div>
             </details>
             <p class="folio-label">Tools / Python · SQL · React · Power BI · Flask · Docker</p>
@@ -134,7 +133,7 @@
     </main>
 
     <!-- SHARED FOOTER -->
-    <footer class="colophon" id="contact">
+    <footer class="colophon" id="contact" tabindex="-1">
       <div class="folio-width">
         <div class="contact-line">
           <div>
@@ -142,7 +141,7 @@
             <p class="folio-label">Silicon Valley, CA <span data-local-clock></span></p>
           </div>
           <div class="footer-contact">
-            <a href="mailto:davidmwong2021@gmail.com">davidmwong2021@gmail.com ↗</a>
+            <a href="mailto:davidmwong2021@gmail.com">davidmwong2021@gmail.com</a>
             <button type="button" data-copy-email hidden>Copy email</button>
             <p role="status" data-copy-email-status></p>
           </div>
@@ -150,12 +149,12 @@
         <div class="credits">
           <a href="./index.html">© David Wong <span data-year>2026</span></a>
           <nav aria-label="Social links">
-            <a href="https://www.linkedin.com/in/davidwongg/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
-            <a href="https://github.com/dmwong25" target="_blank" rel="noreferrer">GitHub ↗</a>
-            <a href="https://www.instagram.com/davidwong.25/" target="_blank" rel="noreferrer">Instagram ↗</a>
-            <a href="https://www.instagram.com/dwong.pics/" target="_blank" rel="noreferrer">Photo Instagram ↗</a>
+            <a href="https://www.linkedin.com/in/davidwongg/" target="_blank" rel="noreferrer">LinkedIn</a>
+            <a href="https://github.com/dmwong25" target="_blank" rel="noreferrer">GitHub</a>
+            <a href="https://www.instagram.com/davidwong.25/" target="_blank" rel="noreferrer">Instagram</a>
+            <a href="https://www.instagram.com/dwong.pics/" target="_blank" rel="noreferrer">Photo Instagram</a>
           </nav>
-          <a href="#main">Back to top ↑</a>
+          <a href="#main">Back to top</a>
         </div>
       </div>
     </footer>

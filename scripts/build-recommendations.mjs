@@ -53,7 +53,7 @@ function entry(pick, index) {
                 <span class="pick-title">${escape(pick.title)}</span>
                 ${track ? `<span class="byline">${escape(pick.detail)}</span>` : ""}
                 ${pick.note ? `<span class="byline">${escape(pick.note)}</span>` : ""}
-                <span class="pick-link">${camera ? escape(pick.linkLabel) : '<span class="sr-only">Listen</span>'} ↗</span>
+                <span class="${camera ? "pick-link" : "sr-only"}">${escape(pick.linkLabel)}</span>
               </a>`.replace(/^ +\n/gm, "");
 }
 const output = categories.map((category) => {

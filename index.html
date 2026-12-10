@@ -71,44 +71,58 @@
     <!-- SHARED HEADER -->
     <header class="masthead" data-nav>
       <a class="monogram" href="./index.html" aria-label="David Wong home">dw</a>
-      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav" hidden>Menu <span aria-hidden="true"></span></button>
-      <nav id="main-nav" aria-label="Main navigation">
-        <a href="./work.html">Work</a>
-        <a href="./stories.html#map">Photos</a>
-        <a href="./about.html">About</a>
-        <a href="./notes.html">Notes</a>
-        <a href="./recommendations.html">Favorites</a>
-        <a href="#contact">Contact <span aria-hidden="true">↗</span></a>
-      </nav>
+      <div class="site-menu">
+        <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav" hidden>Menu <span aria-hidden="true"></span></button>
+        <nav id="main-nav" aria-label="Main navigation">
+          <a class="nav-home" href="./index.html" aria-current="page">Home</a>
+          <a href="./work.html">Work</a>
+          <a href="./stories.html#map">Photos</a>
+          <a href="./about.html">About</a>
+          <a href="./notes.html">Notes</a>
+          <a href="./recommendations.html">Favorites</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
     </header>
     <!-- END SHARED HEADER -->
 
     <main id="main" tabindex="-1">
       <section class="exposures" aria-label="Selected photographs" aria-roledescription="carousel">
-        <div class="exposure-art">
+        <div class="exposure-art" data-frame="66">
           <img src="./assets/photos/frame-66.webp" width="1800" height="1200" fetchpriority="high" alt="A turquoise lifeguard tower on an empty beach beside breaking waves" style="object-position: 30% 50%" />
         </div>
         <div class="signature">
           <h1>David <em>Wong</em></h1>
-          <p>Data analyst at <a href="./work.html#pwc">PwC</a> &amp; photographer in Silicon Valley</p>
+          <p>Data analyst at <a href="./work.html#pwc">PwC</a> &amp; photographer in the Silicon Valley</p>
         </div>
         <div class="exposure-controls">
-          <div class="transport">
-            <button type="button" data-step="-1" hidden aria-label="Previous photograph"><svg width="27" height="20" viewBox="0 0 27 20" fill="none" aria-hidden="true"><path d="M26 10H2m8-8-8 8 8 8"/></svg></button>
-            <div aria-live="polite" aria-atomic="true"><span data-counter hidden>01 / 06</span><a href="./archive.html#frame-66" data-caption>Lifeguard tower</a></div>
-            <button type="button" data-step="1" hidden aria-label="Next photograph"><svg width="27" height="20" viewBox="0 0 27 20" fill="none" aria-hidden="true"><path d="M1 10h24M17 2l8 8-8 8"/></svg></button>
+          <div class="transport" aria-live="polite" aria-atomic="true">
+            <span data-counter hidden>01 / 06</span>
+            <a href="./archive.html#frame-66" data-caption>Lifeguard tower</a>
           </div>
-          <a class="explore" href="#explore" aria-label="Explore David’s work and interests"><svg width="22" height="26" viewBox="0 0 22 26" fill="none" aria-hidden="true"><path d="M11 1v23M3 16l8 8 8-8"/></svg></a>
-          <button type="button" data-pair hidden><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Pair a song</button>
+          <div class="cover-strip" role="group" aria-label="Choose a cover photograph" hidden></div>
+          <div class="cover-actions">
+            <a class="explore" href="#explore" aria-label="Explore David’s work and interests">Explore</a>
+            <button type="button" data-pair hidden><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Pair a song</button>
+          </div>
         </div>
         <p class="cover-error" role="status"></p>
       </section>
       <section class="directory" id="explore" aria-labelledby="work-heading">
-        <div class="section-label"><h2 id="work-heading">Selected work</h2><a href="./work.html">All work ↗</a></div>
+        <div class="section-label"><h2 id="work-heading">Selected work</h2><a href="./work.html">All work</a></div>
         <div class="work-list">
-          <a href="./work.html#pwc"><h3>PwC</h3><p>Revenue automation and data analysis</p><span aria-hidden="true">↗</span></a>
-          <a href="./work.html#jimoa"><h3>Jimoa</h3><p>An iPhone app for sharing songs and the places they remind you of</p><span aria-hidden="true">↗</span></a>
-          <a href="./work.html#musicmap"><h3>MusicMap</h3><p>A map of songs and the stories behind them</p><span aria-hidden="true">↗</span></a>
+          <a href="./work.html#pwc">
+            <h3><img class="pwc-logo" src="./assets/projects/pwc-logo.svg" width="70" height="53" alt="PwC" /></h3>
+            <p>Revenue automation and data analysis</p>
+          </a>
+          <a href="./work.html#jimoa">
+            <h3><img class="jimoa-logo" src="./assets/projects/jimoa-logo.svg" width="1024" height="1024" alt="" />Jimoa</h3>
+            <p>An iPhone app for sharing songs and the places they remind you of</p>
+          </a>
+          <a href="./work.html#musicmap">
+            <h3><img class="musicmap-logo" src="./assets/projects/musicmap-logo.png" width="2000" height="232" alt="MusicMap" /></h3>
+            <p>A map of songs and the stories behind them</p>
+          </a>
         </div>
       </section>
       <section class="after-hours" aria-labelledby="outside-heading">
@@ -117,12 +131,12 @@
           <h2 id="outside-heading">Outside of work</h2>
           <p>I started taking photos in a black-and-white film class at Pomona, where I also played varsity golf. I now shoot with a Ricoh GR III HDF and a Sony Alpha 6700.</p>
           <nav aria-label="Interests">
-            <a href="./stories.html#map">Explore the map ↗</a>
-            <a href="./archive.html#photo-archive">Browse all photos ↗</a>
-            <a href="./stories.html">Photo stories ↗</a>
-            <a href="./archive.html?postcard=frame-49#postcard">Make a postcard ↗</a>
-            <a href="./recommendations.html#song-picker" data-listen id="listening">Pick a song ↗</a>
-            <button type="button" data-play hidden>Play a hole of golf ↗</button>
+            <a href="./stories.html#map">Photo map</a>
+            <a href="./stories.html">Stories</a>
+            <a href="./archive.html#photo-archive">All photos</a>
+            <a href="./archive.html?postcard=frame-49#postcard">Postcard</a>
+            <a href="./recommendations.html#song-picker" id="listening">Pick a song</a>
+            <button type="button" id="play-golf" data-play hidden>Play golf</button>
           </nav>
         </div>
       </section>
@@ -135,13 +149,13 @@
         <p class="song-picker-status" role="status" data-picker-status></p>
         <div class="sheet-actions">
           <button type="button" data-pick-song>Pick a song</button>
-          <a href="./archive.html?postcard=frame-66#postcard" data-send-frame>Make a postcard ↗</a>
+          <a href="./archive.html?postcard=frame-66#postcard" data-send-frame>Make a postcard</a>
         </div>
       </div>
     </dialog>
     <dialog class="sheet" id="golf" aria-labelledby="golf-title">
       <header><h2 id="golf-title">One short putt</h2><button type="button" aria-label="Close golf" data-dismiss>×</button></header>
-      <p>Tap the green to aim or use the sliders. Can you sink it in two?</p>
+      <p>Tap the green to aim or use the sliders.</p>
       <svg class="green" viewBox="0 0 500 230" role="img" aria-label="The ball starts at the lower left. Aim for the cup at the upper right.">
         <rect width="500" height="230" fill="#b5cbb7"/>
         <path d="M-25 97Q-10 15 114 33T324 22T525 -3V241H-25Z" fill="#a7bfa9"/>
@@ -164,7 +178,7 @@
     </dialog>
 
     <!-- SHARED FOOTER -->
-    <footer class="colophon" id="contact">
+    <footer class="colophon" id="contact" tabindex="-1">
       <div class="folio-width">
         <div class="contact-line">
           <div>
@@ -172,7 +186,7 @@
             <p class="folio-label">Silicon Valley, CA <span data-local-clock></span></p>
           </div>
           <div class="footer-contact">
-            <a href="mailto:davidmwong2021@gmail.com">davidmwong2021@gmail.com ↗</a>
+            <a href="mailto:davidmwong2021@gmail.com">davidmwong2021@gmail.com</a>
             <button type="button" data-copy-email hidden>Copy email</button>
             <p role="status" data-copy-email-status></p>
           </div>
@@ -180,12 +194,12 @@
         <div class="credits">
           <a href="./index.html">© David Wong <span data-year>2026</span></a>
           <nav aria-label="Social links">
-            <a href="https://www.linkedin.com/in/davidwongg/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
-            <a href="https://github.com/dmwong25" target="_blank" rel="noreferrer">GitHub ↗</a>
-            <a href="https://www.instagram.com/davidwong.25/" target="_blank" rel="noreferrer">Instagram ↗</a>
-            <a href="https://www.instagram.com/dwong.pics/" target="_blank" rel="noreferrer">Photo Instagram ↗</a>
+            <a href="https://www.linkedin.com/in/davidwongg/" target="_blank" rel="noreferrer">LinkedIn</a>
+            <a href="https://github.com/dmwong25" target="_blank" rel="noreferrer">GitHub</a>
+            <a href="https://www.instagram.com/davidwong.25/" target="_blank" rel="noreferrer">Instagram</a>
+            <a href="https://www.instagram.com/dwong.pics/" target="_blank" rel="noreferrer">Photo Instagram</a>
           </nav>
-          <a href="#main">Back to top ↑</a>
+          <a href="#main">Back to top</a>
         </div>
       </div>
     </footer>

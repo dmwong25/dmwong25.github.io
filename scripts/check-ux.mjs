@@ -4,6 +4,91 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { createPreviewServer } from "../server.mjs";
 
+async function checkNavigation(page) {
+  const menu = page.locator(".menu-toggle");
+  const input = page.locator(".site-search input");
+  const results = page.locator(".site-search nav a");
+  const openSiteSearch = async () => {
+    if (await menu.isVisible()) await menu.click();
+    await page.getByRole("button", { name: "Search site" }).click();
+    await input.waitFor();
+    assert.ok(await input.evaluate(item => item === document.activeElement));
+  };
+  await page.goto("/notes.html");
+  await openSiteSearch();
+  await input.fill("no-results-12345");
+  await page.locator(".site-search [role=status]").filter({ hasText: "No matches" }).waitFor();
+  await input.press("Escape");
+  assert.ok(await input.isHidden());
+  const trigger = await menu.isVisible() ? menu : page.locator(".open-search");
+  assert.ok(await trigger.evaluate(item => item === document.activeElement));
+  await page.keyboard.press("Control+k");
+  await input.fill("jimoa");
+  await results.first().filter({ hasText: "Jimoa" }).waitFor();
+  await input.press("Enter");
+  await page.waitForURL("/work.html#jimoa");
+  await page.waitForFunction(() => {
+    const top = document.querySelector("#jimoa").getBoundingClientRect().top;
+    return top >= document.querySelector(".masthead").getBoundingClientRect().bottom && top < innerHeight;
+  });
+  await openSiteSearch();
+  await input.fill("Hakone");
+  await results.first().filter({ hasText: "Hakone" }).waitFor();
+  await input.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await page.waitForURL("/stories.html#map/hakone");
+  await page.locator("#place-details").waitFor();
+  await menu.click();
+  assert.ok(await page.locator("#main-nav").isVisible());
+  await menu.press("Escape");
+  assert.ok(await menu.evaluate(item => item === document.activeElement));
+  assert.ok(await page.locator("#place-details").isVisible());
+  await menu.click();
+  await page.locator('#main-nav a[href$="#contact"]').click();
+  await page.waitForURL("/index.html#contact");
+  await page.goBack();
+  await page.waitForURL("/stories.html#map/hakone");
+  await page.locator("#place-details").waitFor();
+  assert.ok(await page.locator("#main-nav").isHidden());
+  for (const [route, selector, frame] of [
+    ["#stories/28", "[data-print]", "28"],
+    ["#map/capitola/35", "[data-place-open]", "35"],
+  ]) {
+    await page.goto("/stories.html" + route);
+    await page.waitForFunction(({ selector, frame }) =>
+      document.querySelector(selector)?.href.endsWith("#frame-" + frame), { selector, frame });
+    await page.locator(selector).press("Enter");
+    await page.waitForURL("/archive.html#frame-" + frame);
+    await page.locator("[data-lightbox][open]").waitFor();
+    await page.goBack();
+    await page.waitForURL("/stories.html" + route);
+    await page.waitForFunction(selector => document.activeElement?.matches(selector), selector);
+  }
+}
+
+async function checkMapToolbars(page) {
+  const original = page.viewportSize();
+  try {
+    for (const width of [320, 390, 611, 667, 768, 801, 1081]) {
+      await page.setViewportSize({ width, height: width < 600 ? 844 : 375 });
+      for (const [route, selector] of [["#map", ".atlas-tools"], ["#map/iguazu/55/trip", ".trip-strip"]]) {
+        await page.goto("/stories.html" + route);
+        await page.locator(selector).waitFor();
+        const header = await page.locator(".atlas-head").boundingBox();
+        const tools = await page.locator(selector).boundingBox();
+        assert.ok(header.y + header.height <= tools.y || header.x + header.width <= tools.x,
+          "Photo navigation must clear " + selector + " at " + width);
+        for (const item of await page.locator(".photo-nav a, .menu-toggle").all()) {
+          const rect = await item.boundingBox();
+          assert.ok(rect.width >= 44 && rect.height >= 44 && rect.x + rect.width <= width);
+        }
+      }
+    }
+  } finally {
+    await page.setViewportSize(original);
+  }
+}
+
 async function checkPhotosEntry(page) {
   await page.goto("/recommendations.html#artists");
   const menu = page.locator(".menu-toggle");
@@ -41,6 +126,24 @@ async function checkReel(page, returnToStart) {
 
   await page.goto("/");
   const active = page.locator("[data-caption]");
+  const covers = page.locator(".cover-strip [data-cover]");
+  assert.equal(await covers.count(), 6);
+  for (const choice of await covers.all()) {
+    const bounds = await choice.boundingBox();
+    assert.ok(bounds.width >= 44 && bounds.height >= 44);
+    if (page.viewportSize().width <= 390) await choice.tap();
+    else await choice.click();
+    const id = await choice.getAttribute("data-cover");
+    await page.waitForFunction(id =>
+      document.querySelector("[data-caption]").hash === "#frame-" + id, id);
+    assert.equal(await choice.getAttribute("aria-pressed"), "true");
+  }
+  await covers.last().press("Home");
+  await page.waitForFunction(() => document.querySelector("[data-caption]").hash === "#frame-66");
+  if (page.viewportSize().width < 600) {
+    const size = await active.boundingBox();
+    assert.ok(size.width >= 44 && size.height >= 44, "Cover title is a visible touch target before focus");
+  }
   const start = await active.getAttribute("href");
   await active.focus();
   await page.keyboard.press("ArrowRight");
@@ -52,6 +155,8 @@ async function checkReel(page, returnToStart) {
       document.querySelector("[data-caption]").getAttribute("href") === href, start);
   }
   const selected = await active.getAttribute("href");
+  const homeURL = page.url();
+  assert.equal(new URL(homeURL).searchParams.get("cover"), returnToStart ? null : "24");
   const countLines = await page.locator("[data-counter]").evaluate((counter) => {
     const range = document.createRange();
     range.selectNodeContents(counter);
@@ -67,11 +172,13 @@ async function checkReel(page, returnToStart) {
   assert.equal(await shown.evaluate((img) => img.src), await photo.evaluate((link) => link.href));
   assert.equal(await shown.getAttribute("alt"), await photo.locator("img").getAttribute("alt"));
   await page.goBack();
-  await page.waitForURL("/");
+  await page.waitForURL(homeURL);
   await page.waitForFunction(href =>
     document.activeElement?.getAttribute("href") === href, selected);
   assert.equal(await active.getAttribute("href"), selected);
   assert.ok(await active.evaluate((link) => link === document.activeElement));
+  await page.reload();
+  await page.waitForFunction(href => document.querySelector("[data-caption]").getAttribute("href") === href, selected);
 }
 
 async function checkProofsWithoutScript(browser, baseURL) {
@@ -126,6 +233,35 @@ async function checkSavedFilter(page) {
     await page.locator("[data-gallery-item]:visible").count(),
     await page.locator("[data-gallery-item]").count(),
   );
+}
+
+async function checkPhotoShortcuts(page) {
+  await page.goto("/about.html");
+  await page.keyboard.press("Control+k");
+  const input = page.locator(".site-search input");
+  await input.fill("Frame 31");
+  await page.locator('.site-search a[href="./archive.html#frame-02"]').waitFor();
+  await input.press("Enter");
+  await page.locator("[data-lightbox][open]").waitFor();
+  assert.match(await page.locator("[data-lightbox-caption]").innerText(), /Frame 31/);
+  await page.locator("[data-lightbox-close]").click();
+  if (page.viewportSize().width > 800) return;
+
+  await page.goto("/archive.html#postcard");
+  await page.locator("#postcard-note").fill("A draft");
+  await page.locator('#postcard .photo-nav a[href="#photo-archive"]').click();
+  const photo = page.locator("#frame-02 [data-gallery-item]");
+  await photo.evaluate(link => link.scrollIntoView({ block: "center", behavior: "instant" }));
+  const shortcuts = page.locator("[data-gallery-shortcuts]");
+  await shortcuts.waitFor();
+  assert.ok((await shortcuts.boundingBox()).y >= (await page.locator(".masthead").boundingBox()).height);
+  await page.locator("[data-jump-filters]").tap();
+  await page.locator("#photo-tools").waitFor();
+  await page.locator("[data-open-filters]").click();
+  await page.waitForFunction(() => document.activeElement?.matches("[data-gallery-item]"));
+  await shortcuts.locator("a").tap();
+  await page.waitForURL("/archive.html#postcard");
+  assert.equal(await page.locator("#postcard-note").inputValue(), "A draft");
 }
 
 async function checkListeningRetry(page) {
@@ -230,6 +366,67 @@ async function checkPostcard(page) {
   assert.equal(await listen.getAttribute("href"), null);
 }
 
+async function checkAtlasNavigation(page) {
+  await page.goto("/stories.html#map");
+  const region = page.locator(".atlas-regions");
+  const year = page.locator(".atlas-years");
+  await page.locator("#visited-areas path[data-region='Australia']").waitFor({ state:"attached" });
+  // Select inland Australia on the rendered map, away from the photo stacks.
+  const point = await page.locator("#visited-areas").evaluate(group => {
+    const transform = group.getScreenCTM();
+    const p = new DOMPoint(31600, 11500).matrixTransform(transform);
+    const worldWidth = 36000 * transform.a;
+    return { x:p.x - Math.round((p.x - innerWidth/2)/worldWidth)*worldWidth, y:p.y };
+  });
+  if (page.viewportSize().width < 600) await page.touchscreen.tap(point.x, point.y);
+  else await page.mouse.click(point.x, point.y);
+  assert.equal(await region.inputValue(), "Australia");
+  await page.goBack();
+  await page.waitForFunction(() => document.querySelector(".atlas-regions").value === "");
+  await region.selectOption("Cayman Islands");
+  await page.reload();
+  assert.equal(await region.inputValue(), "Cayman Islands");
+  assert.equal(await page.locator("[data-results]").textContent(), "Cayman Islands · Visited");
+  const clear = page.getByRole("button", { name: "Clear map filters" });
+  await clear.click();
+  assert.equal(await region.inputValue(), "");
+  assert.equal(new URL(page.url()).hash, "#map");
+  await region.selectOption("California");
+  await year.selectOption("2024");
+  await page.reload();
+  assert.equal(await region.inputValue(), "California");
+  assert.equal(await year.inputValue(), "2024");
+  assert.ok(await page.locator("#place-details").isHidden());
+  const discover = page.getByRole("button", { name:"Surprise me" });
+  const visited = new Set();
+  for (let n=0; n<3; n++) {
+    await discover.click();
+    await page.locator("#place-details").waitFor();
+    assert.ok(await page.locator("[data-place-open]").isVisible());
+    assert.match(await page.locator("[data-place-date]").innerText(), /California, US .*2024/);
+    visited.add(await page.locator("[data-place-name]").innerText());
+  }
+  assert.equal(visited.size, 3);
+  if (page.viewportSize().width < 600) {
+    await page.goto("/stories.html#map/santa-monica?region=California&year=2024");
+    await page.waitForFunction(() => document.querySelector("[data-place-name]").textContent === "Santa Monica");
+    const photo = await page.locator("[data-place-open]").boundingBox();
+    const meta = await page.locator("[data-place-date]").boundingBox();
+    assert.ok(photo.x + photo.width <= meta.x, "Photo must fit beside the place name and date");
+  }
+  await page.locator("[data-place-close]").click();
+  await page.reload();
+  assert.ok(await page.locator("#place-details").isHidden());
+  assert.equal(await region.inputValue(), "California");
+  await clear.click();
+  assert.equal(await year.inputValue(), "0");
+  await page.goto("/stories.html#map?region=Nowhere&year=1234");
+  await page.waitForFunction(() => document.querySelector(".atlas-regions").value === "");
+  assert.equal(await region.inputValue(), "");
+  assert.equal(await year.inputValue(), "0");
+  assert.ok(await page.locator(".empty-atlas").isHidden());
+}
+
 async function checkStoriesAndMap(page) {
   const errors = [];
   const onError = error => errors.push(error.message);
@@ -281,7 +478,7 @@ async function checkStoriesAndMap(page) {
     const rect = map.getBoundingClientRect();
     for (let y = rect.top + 50; y < rect.bottom - 80; y += 40) {
       for (let x = rect.left + 30; x < rect.right - 100; x += 40) {
-        if (document.elementFromPoint(x,y)?.matches(".map-points")) return { x, y };
+        if (document.elementFromPoint(x,y)?.matches(".terrain, .terrain-detail, .terrain-detail img, [data-world]")) return { x, y };
       }
     }
   });
@@ -372,7 +569,7 @@ async function checkStoriesAndMap(page) {
   await $(".atlas-years").selectOption("2024");
   await search.fill("Fairbanks");
   assert.ok(await $("[data-place-open]").isHidden());
-  assert.match(page.url(), /#map\/fairbanks$/);
+  assert.match(page.url(), /#map\/fairbanks\?year=2024$/);
   assert.equal(await $(".atlas-years").inputValue(), "2024");
   await search.fill("Los Angeles");
   assert.equal(await $("[data-place-name]").innerText(), "Los Angeles");
@@ -435,14 +632,18 @@ try {
     });
     page.setDefaultTimeout(10000);
     await page.route(/^https:\/\//, (route) => route.abort());
+    await checkNavigation(page);
+    if (width === 390) await checkMapToolbars(page);
     await checkPhotosEntry(page);
     await checkReel(page, width === 320);
     await checkSavedFilter(page);
+    await checkPhotoShortcuts(page);
     await checkListeningRetry(page);
     await checkPostcard(page);
+    await checkAtlasNavigation(page);
     await checkStoriesAndMap(page);
     await page.close();
-    console.log(`Verified gallery, Back focus, saved filters, song retry, postcards, stories and map at ${width}px.`);
+    console.log(`Verified menus, search, covers, gallery, Back focus, saved filters, song retry, postcards, stories and map at ${width}px.`);
   }
 } finally {
   await browser?.close();

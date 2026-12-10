@@ -13,7 +13,7 @@ const labels = [
 ];
 const position = location => project(location).map(value => value / 100);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-export function createMap(container, onSelect) {
+export function createMap(container, onSelect, onRegion) {
   const terrain = container.querySelector(".terrain");
   const tiles = container.querySelector(".terrain-detail");
   const areas = container.querySelector("#visited-areas");
@@ -49,7 +49,7 @@ export function createMap(container, onSelect) {
   let smallArea;
 
   function showAreas() {
-    for (const path of areas.children) {
+    for (const path of areas.parentElement.querySelectorAll("[data-region]")) {
       path.style.display = activeAreas.has(path.dataset.region) ? "" : "none";
     }
   }
@@ -132,7 +132,7 @@ export function createMap(container, onSelect) {
   }
 
   function listCluster(members) {
-    const key = members.map(item => item.id).join("/");
+    const key = members.map(item => item.id).join("/") + (members.length ? ":" + selected.id : "");
     if (key === lastCluster) return;
     lastCluster = key;
     neighbors.hidden = members.length < 2;
@@ -337,6 +337,7 @@ export function createMap(container, onSelect) {
       view.y+2*(e.clientY-rect.top-height/2)*change,zoom,true);
   }, { passive:false });
   const pointers = new Map();
+  let regionTap;
   function gesture() {
     const [a,b] = [...pointers.values()];
     if (!b) return a;
@@ -355,12 +356,15 @@ export function createMap(container, onSelect) {
   container.addEventListener("pointerdown", e => {
     if (e.button !== 0 || pointers.size >= 2 || (!pointers.size && e.target.closest("button"))) return;
     cancelAnimationFrame(anim);
+    const region = e.target.dataset.region;
+    regionTap = !pointers.size && !stops && region ? {region, x:e.clientX, y:e.clientY} : null;
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     container.setPointerCapture(e.pointerId);
     startDrag();
   });
   container.addEventListener("pointermove", e => {
     if (!drag || !pointers.has(e.pointerId)) return;
+    if (regionTap && Math.hypot(e.clientX-regionTap.x, e.clientY-regionTap.y) > 6) regionTap = null;
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     const point = gesture();
     view.zoom = drag.length ? clamp(drag.start.zoom*point.length/drag.length,1,20) : drag.start.zoom;
@@ -369,7 +373,13 @@ export function createMap(container, onSelect) {
     view.y = drag.start.y + 2*((drag.y-drag.cy)/drag.unit - (point.y-drag.cy)/next);
     if (!paint) paint = requestAnimationFrame(draw);
   });
+  container.addEventListener("pointerup", e => {
+    if (regionTap && pointers.has(e.pointerId) && Math.hypot(e.clientX-regionTap.x, e.clientY-regionTap.y) <= 6) {
+      onRegion(regionTap.region);
+    }
+  });
   container.addEventListener("lostpointercapture", e => {
+    regionTap = null;
     if (!pointers.delete(e.pointerId)) return;
     draw();
     startDrag();
@@ -388,10 +398,19 @@ export function createMap(container, onSelect) {
       fetch("./assets/atlas/regions.json").then(response => response.json()).then(outlines => {
         for (const [region, d] of Object.entries(outlines)) {
           const path = document.createElementNS("http://www.w3.org/2000/svg","path");
+          path.id = "region-" + areas.childElementCount;
           path.dataset.region = region;
           path.setAttribute("d", d);
           path.setAttribute("vector-effect", "non-scaling-stroke");
           areas.append(path);
+          // Individual copies keep a hit target on each side of the dateline.
+          for (const x of [-36000,36000]) {
+            const copy = document.createElementNS(path.namespaceURI, "use");
+            copy.setAttribute("href", "#" + path.id);
+            copy.setAttribute("x", x);
+            copy.dataset.region = region;
+            areas.parentElement.append(copy);
+          }
         }
         showAreas();
       }).catch(() => { /* Pins and filtering still work without the outline layer. */ });
@@ -422,6 +441,7 @@ export function createMap(container, onSelect) {
     activeAreas = new Set(region && region !== "United States" && visits.length ? [region] : [...states, ...districts, ...countries]);
     showAreas();
     stops = sequenceStops;
+    container.classList.toggle("trip-mode", !!stops);
     if (!stops) sequence.removeAttribute("d");
     for (const item of locations) {
       const first = pinPhoto(item);

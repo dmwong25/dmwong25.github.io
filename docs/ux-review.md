@@ -1,5 +1,42 @@
 # Portfolio UX review
 
+## December 9, 2026
+
+### Selected work logos
+
+The three illustrated placeholders on Home now use PwC’s current logo, Jimoa’s approved app icon and MusicMap’s original wordmark. The reviewer checked Edge at 320, 390, 768 and 1440px and WebKit at 320 and 390px. The logos stayed legible and each link announced its project name once. Keyboard, click and simulated touch reached the matching Work sections.
+
+### Site navigation and mobile controls
+
+David’s phone showed blue emoji in place of the diagonal arrows on project links. This pass removed the arrow characters from the pages and generated controls. The homepage uses six photo previews and separate artwork for PwC, Jimoa and MusicMap. The introduction uses David’s requested wording, “photographer in the Silicon Valley.”
+
+| Visitor task | What the reviewer found | Retest |
+| --- | --- | --- |
+| Move between pages | The fullscreen map had no direct route to Work, About, Notes, Favorites or Contact. | The map opens the same menu as the other pages. Escape returns focus without closing the place. Contact and Back preserve the selected map view. Direct links clear the sticky header. |
+| Browse on a phone | At 611px the map menu hid part of Search. The five-photo trip also ran behind the header. The Map tab was only 25px wide at 320px. | Search and all five photos cleared the header from 320 to 1440px, including 611 and 667px in landscape. Map now has a 44px square target. |
+| Recognize an action | Pick a song opened the cover pairing dialog. Project rows and photo controls used generic arrows. | Pick a song now opens Favorites. Pair a song stays with the cover. The reviewer selected all six previews by touch and checked Home, End and the keyboard controls. The new project rows led to their matching sections. |
+| Find a project or photo | Looking for an exact page section, print or place required knowing the page first. Escape in a filled search field initially left the dialog open. | Search found Jimoa, Hakone and Frame 31. Keyboard selection and a single Escape worked, including focus restoration. Automated checks verified all 61 display numbers, 103 named map stops and 10 Favorites entries. |
+| Move around the gallery | From Frame 31 on a 390px screen, Filters were roughly 3,350px above and Postcard was roughly 4,146px below. | The compact shortcuts opened the existing controls. Closing Filters returned to Frame 31. The Postcard shortcut preserved a draft. Both spellings of Iguazú and the Capitola cover matched the expected photos. |
+| Return from a full photo | Back returned to the correct map or story but left keyboard focus on the document. | Back returned focus to the story photograph and the Capitola map photograph at desktop and phone widths. |
+| Find a useful link | Work and Notes repeated introductory copy and the photo reader repeated the introduction and dates. Broken links led to just three destinations. | The shorter pages retain the project, camera, music, map and postcard links. The reviewer followed About’s project links and navigated all seven recovery links by keyboard. |
+
+The integrated source checks passed for eight pages, 361 local links and assets, 61 gallery photographs and 270 songs. The full browser suite passed at 1440, 390 and 320px in Edge, including the script-free fallback, touch emulation and reduced motion. A separate WebKit check at 390px covered Home, the project links, menus, search, gallery shortcuts and the map menu. The phone checks used browser emulation. Node ran the package checks and the reviewer used the bundled Playwright installation because npm was absent from the shell path.
+
+### Atlas and photo links
+
+Reviewed the local changes based on `516f3bf`. The goal was to make it easy to explore a photograph, return to it, and follow related places and projects without losing context. All checks used local pages and existing public photos.
+
+| Visitor task | What the reviewer found | Retest |
+| --- | --- | --- |
+| Open a photograph from Home | At 320px the caption link was clipped to one pixel. The 390px layout also hid the link. | A simulated tap opened the selected frame at both widths. Back restored the caption focus, reload kept the frame, and the concert cover link opened the matching song pairing. |
+| Explore a shaded region | Australia did not respond to a tap. Reload discarded the Cayman Islands selection, and closing a place left a link that reopened it. | Clicking or tapping Australia selected the region. Dragging across it panned the map. Region and year links survived reload and Back, and a closed panel stayed closed on reload. Invalid filters recovered to the overview. |
+| Discover a photograph on the map | A nearby-place list could hide the clear button. At phone widths, a photo could cover the date and title. | Clear filters stayed available. Three consecutive draws showed different California places with photographs from 2024. The reviewer confirmed separate photo and text columns for Santa Monica, Capitola and Hakone at 320 and 390px. |
+| Follow a project or photograph | Deep links to Work left the project index far above the phone viewport. Related stories and locations were hard to reach from the interior pages. | Keyboard activation returned focus to the project index. About linked to the film note and cameras, Notes opened the Hong Kong story, and Favorites opened the concert photo and San Francisco map view. A nested missing URL showed the recovery page. |
+
+The static checks passed for eight pages, 342 local links and assets, 61 photos and 270 songs. The full Playwright suite passed in Edge at 1440, 390 and 320px. The phone widths used touch emulation and reduced motion. The checks ran with Node and the bundled Playwright installation because npm was unavailable on the shell path.
+
+A portrait tablet check at 768 × 1024 found no toolbar collisions. On landscape phones the place name originally sat below the photo, out of view. The tighter layout showed the name and date immediately for Hakone, Santa Monica and Los Angeles at 844 × 390 and 667 × 375. The Los Angeles nearby-place strip also extended under the detail panel at the smaller size. After the fix the reviewer measured a 12px gap and scrolled through the remaining places.
+
 ## November 27, 2026
 
 | Visitor task | What the reviewer found | What to recheck |

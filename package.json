@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.mjs",
     "check:ux": "node scripts/check-ux.mjs",
-    "check": "node --check site.js && node --check gallery.js && node --check postcard.js && node --check portfolio.js && node --check song-picker.js && node --check stories.js && node --check world.js && node scripts/check-stories.mjs && node scripts/check-putting.mjs && node scripts/check.mjs && node scripts/check-song-picker.mjs && node scripts/check-server.mjs",
+    "check": "node --check site.js && node --check gallery.js && node --check postcard.js && node --check portfolio.js && node --check song-picker.js && node --check stories.js && node --check world.js && node scripts/build-photo-index.mjs --check && node scripts/check-stories.mjs && node scripts/check-putting.mjs && node scripts/check.mjs && node scripts/check-song-picker.mjs && node scripts/check-server.mjs",
+    "build:photo-index": "node scripts/build-photo-index.mjs",
     "build:recommendations": "node scripts/build-recommendations.mjs"
   },
   "devDependencies": {

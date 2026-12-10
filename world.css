@@ -12,6 +12,16 @@
 .photo-sequence, .travel-regions { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* Inherit the same paint inside SVG use instances on both sides of the dateline. */
 .travel-regions { fill: #87b2ae; fill-opacity: .55; fill-rule: evenodd; stroke: #548981; stroke-opacity: .68; stroke-width: .85; stroke-linejoin: round; }
+.map-points { pointer-events: none; }
+.map-points button { pointer-events: auto; }
+.map-illustration:not(.trip-mode) .travel-regions [data-region] { pointer-events: visiblePainted; cursor: pointer; }
+@media (hover: hover) {
+  .map-illustration:not(.moving,.trip-mode) .travel-regions [data-region]:hover {
+    fill: #548981;
+    fill-opacity: .8;
+    stroke: #274d51;
+  }
+}
 .photo-sequence path { fill: none; stroke: #914129; stroke-width: 1.75; stroke-linecap: round; stroke-dasharray: 3 5; }
 .map-illustration { isolation: isolate; cursor: grab; user-select: none; touch-action: none; }
 .map-illustration:focus-visible { outline-offset: -4px; }

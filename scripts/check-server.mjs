@@ -57,7 +57,8 @@ try {
     assert.equal(missing.status, 404);
     assert.match(missing.headers["content-type"], /^text\/html/);
     assert.match(missing.body, /<title>Page not found/);
-    assert.match(missing.body, /<h1\b[^>]*>Lost <em>the link\?<\/em><\/h1>/);
+    assert.match(missing.body, /<h1\b[^>]*>Page <em>not found<\/em><\/h1>/);
+    assert.match(missing.body, /href="\/index\.html#contact"/);
   }
   const missingImage = await read(port, "/absent.webp", navigation);
   assert.equal(missingImage.status, 404);
