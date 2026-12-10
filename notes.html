@@ -46,15 +46,18 @@
     <!-- SHARED HEADER -->
     <header class="masthead" data-nav>
       <a class="monogram" href="./index.html" aria-label="David Wong home">dw</a>
-      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav" hidden>Menu <span aria-hidden="true"></span></button>
-      <nav id="main-nav" aria-label="Main navigation">
-        <a href="./work.html">Work</a>
-        <a href="./stories.html#map">Photos</a>
-        <a href="./about.html">About</a>
-        <a href="./notes.html" aria-current="page">Notes</a>
-        <a href="./recommendations.html">Favorites</a>
-        <a href="#contact">Contact <span aria-hidden="true">↗</span></a>
-      </nav>
+      <div class="site-menu">
+        <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav" hidden>Menu <span aria-hidden="true"></span></button>
+        <nav id="main-nav" aria-label="Main navigation">
+          <a class="nav-home" href="./index.html">Home</a>
+          <a href="./work.html">Work</a>
+          <a href="./stories.html#map">Photos</a>
+          <a href="./about.html">About</a>
+          <a href="./notes.html" aria-current="page">Notes</a>
+          <a href="./recommendations.html">Favorites</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
     </header>
     <!-- END SHARED HEADER -->
 
@@ -63,25 +66,24 @@
         <div class="folio-heading">
           <h1 class="folio-title">Field <em>notes</em></h1>
           <nav class="jump-links" aria-label="Notebook entries">
-            <a href="#learning-on-film">01 / Film</a>
-            <a href="#photo-postcards">02 / Postcards</a>
-            <a href="./stories.html">Photo stories ↗</a>
+            <a href="#learning-on-film">Film</a>
+            <a href="#photo-postcards">Postcards</a>
+            <a href="./stories.html">Photo stories</a>
           </nav>
         </div>
         <article class="journal-spread" id="learning-on-film">
           <figure data-tones>
             <img src="./assets/photos/frame-09.webp" srcset="./assets/photos/small/frame-09.webp 640w, ./assets/photos/frame-09.webp 1800w" sizes="(max-width: 800px) 90vw, 54vw" width="1800" height="1200" fetchpriority="high" alt="Long-exposure figures standing along a moonlit shoreline" />
             <figcaption>
-              <a href="./archive.html#frame-09">Frame 38 · August 2024 ↗</a>
-              <button type="button" aria-pressed="false" hidden>Black &amp; white preview</button>
+              <a href="./archive.html#frame-09">Frame 38 · August 2024</a>
+              <button type="button" aria-label="Black &amp; white preview" aria-pressed="false" hidden>Black &amp; white</button>
             </figcaption>
           </figure>
           <div>
-            <p class="folio-label">01 / Photography</p>
             <h2>From film <em>to digital</em></h2>
-            <p>I learned photography in a black-and-white film class at Pomona. We shot with pinhole and medium-format cameras, then developed our own prints in the darkroom.</p>
-            <p>That’s where I learned to look at light and tone. I took this shoreline photo on a digital camera. In black and white, you can see how the figures stand out against the water.</p>
-            <a class="text-link" href="./recommendations.html#cameras">The cameras I use ↗</a>
+            <p>At Pomona, we shot black-and-white film with pinhole and medium-format cameras. Making my own prints in the darkroom taught me to pay attention to contrast.</p>
+            <p>I took this shoreline photo on a digital camera. In black and white, the figures stand out against the water.</p>
+            <a class="text-link" href="./recommendations.html#cameras">The cameras I use</a>
           </div>
         </article>
         <article class="journal-spread" id="photo-postcards">
@@ -96,23 +98,22 @@
               </div>
             </div>
             <figcaption>
-              <a href="./archive.html#frame-15">Frame 44 · June 2025 ↗</a>
-              <button type="button" hidden>Flip postcard ↻</button>
+              <a href="./archive.html#frame-15">Frame 44 · June 2025</a>
+              <button type="button" hidden>Flip postcard</button>
             </figcaption>
           </figure>
           <div>
-            <p class="folio-label">02 / Making this site</p>
             <h2>A photo <em>to send</em></h2>
-            <p>I wanted visitors to be able to take a photo home from this site. So I made a postcard editor that works with every frame in the archive.</p>
-            <p>I kept the whole photograph on the front, even if that means leaving more paper around a portrait. On the back, a tiny copy of the same picture becomes the stamp.</p>
-            <a class="text-link" href="./archive.html?postcard=frame-15#postcard">Make a Hong Kong postcard ↗</a>
+            <p>I took this photo in <a href="./stories.html#stories/15">Hong Kong harbour</a>. The little red sail shows up twice, once on the front and again on the stamp.</p>
+            <p>You can turn any photo in the archive into a postcard. I left extra space around portraits to keep the whole frame.</p>
+            <a class="text-link" href="./archive.html?postcard=frame-15#postcard">Make a Hong Kong postcard</a>
           </div>
         </article>
       </div>
     </main>
 
     <!-- SHARED FOOTER -->
-    <footer class="colophon" id="contact">
+    <footer class="colophon" id="contact" tabindex="-1">
       <div class="folio-width">
         <div class="contact-line">
           <div>
@@ -120,7 +121,7 @@
             <p class="folio-label">Silicon Valley, CA <span data-local-clock></span></p>
           </div>
           <div class="footer-contact">
-            <a href="mailto:davidmwong2021@gmail.com">davidmwong2021@gmail.com ↗</a>
+            <a href="mailto:davidmwong2021@gmail.com">davidmwong2021@gmail.com</a>
             <button type="button" data-copy-email hidden>Copy email</button>
             <p role="status" data-copy-email-status></p>
           </div>
@@ -128,12 +129,12 @@
         <div class="credits">
           <a href="./index.html">© David Wong <span data-year>2026</span></a>
           <nav aria-label="Social links">
-            <a href="https://www.linkedin.com/in/davidwongg/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
-            <a href="https://github.com/dmwong25" target="_blank" rel="noreferrer">GitHub ↗</a>
-            <a href="https://www.instagram.com/davidwong.25/" target="_blank" rel="noreferrer">Instagram ↗</a>
-            <a href="https://www.instagram.com/dwong.pics/" target="_blank" rel="noreferrer">Photo Instagram ↗</a>
+            <a href="https://www.linkedin.com/in/davidwongg/" target="_blank" rel="noreferrer">LinkedIn</a>
+            <a href="https://github.com/dmwong25" target="_blank" rel="noreferrer">GitHub</a>
+            <a href="https://www.instagram.com/davidwong.25/" target="_blank" rel="noreferrer">Instagram</a>
+            <a href="https://www.instagram.com/dwong.pics/" target="_blank" rel="noreferrer">Photo Instagram</a>
           </nav>
-          <a href="#main">Back to top ↑</a>
+          <a href="#main">Back to top</a>
         </div>
       </div>
     </footer>

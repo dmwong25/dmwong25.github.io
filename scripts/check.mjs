@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
+import { findFrame, places } from "../photo-stories.js";
+import { createSearch } from "../site-search.js";
 
 // Check cross-page links and assets before a static GitHub Pages deployment.
 const root = new URL("../", import.meta.url);
@@ -21,13 +23,18 @@ const pages = [
 let checked = 0;
 const home = readFileSync(new URL("index.html", root), "utf8");
 const footer = (html) => html.match(/<!-- SHARED FOOTER -->[\s\S]*?<!-- END SHARED FOOTER -->/)?.[0];
+const header = (html) => html.match(/<!-- SHARED HEADER -->[\s\S]*?<!-- END SHARED HEADER -->/)?.[0]
+  .replace(/ aria-current="[^"]+"/g, "");
+const noArrows = /[\u2190-\u21ff]|&(?:[nsewlrud]{1,2}arr|#x219[0-9]);/iu;
+assert(header(home), "Home has the shared menu");
 assert(footer(home), "Home has the shared contact section");
 for (const page of pages) {
   const file = new URL(page, root);
   const html = readFileSync(file, "utf8");
   const photoNav = page === "404.html" ? "/stories.html#map" : "./stories.html#map";
-  assert(html.includes(`href="${photoNav}"`) && html.match(/<a href="[^"]*stories\.html#map"[^>]*>Photos(?: ↗)?<\/a>/),
+  assert(html.includes(`href="${photoNav}"`) && html.match(/<a href="[^"]*stories\.html#map"[^>]*>Photos<\/a>/),
     `${page}: Photos opens the travel map`);
+  assert.doesNotMatch(html, noArrows, `${page}: keep mobile controls free of arrow emoji`);
   assert.equal(
     (html.match(/<h1\b/g) || []).length,
     1,
@@ -36,7 +43,16 @@ for (const page of pages) {
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
   assert.equal(new Set(ids).size, ids.length, `${page}: no duplicate IDs`);
   if (page !== "404.html") {
+    assert.equal(header(html), header(home), `${page}: shared destinations and control order`);
+    const menu = html.match(/<nav id="main-nav"[\s\S]*?<\/nav>/)?.[0];
+    assert.equal(menu.match(/aria-current=/g)?.length, 1, `${page}: one current section`);
     assert.equal(footer(html), footer(home), `${page}: shared contact links and actions`);
+  }
+  const photoMenus = [...html.matchAll(/<nav class="photo-nav"[^>]*>([\s\S]*?)<\/nav>/g)];
+  assert.equal(photoMenus.length, page === "archive.html" ? 2 : page === "stories.html" ? 1 : 0);
+  for (const [, menu] of photoMenus) {
+    assert.deepEqual([...menu.matchAll(/<a\b[^>]*>([^<]+)<\/a>/g)].map(match => match[1]),
+      ["Map", "Stories", "All photos", "Postcard"]);
   }
   for (const match of html.matchAll(/\baria-(?:controls|labelledby|describedby)="([^"]+)"/g)) {
     for (const id of match[1].split(/\s+/)) {
@@ -53,7 +69,12 @@ for (const page of pages) {
     if (frame) {
       assert(readFileSync(target, "utf8").includes(`id="${frame}"`), `${page}: missing postcard photograph ${frame}`);
     }
-    if (fragment) {
+    if (target.pathname.endsWith("/stories.html") && /^(stories|map)\//.test(fragment)) {
+      const [view, id, frame, extra] = fragment.split("/");
+      const valid = view === "stories" ? findFrame(id) && !frame :
+        places.some(place => place.id === id && (!frame || place.frames.includes(frame)));
+      assert(valid && !extra, `${page}: invalid photo route ${match[1]}`);
+    } else if (fragment) {
       assert(
         readFileSync(target, "utf8").includes(`id="${fragment}"`),
         `${page}: missing anchor ${match[1]}`,
@@ -120,6 +141,29 @@ assert.equal(
   "Every album choice has a dated photograph",
 );
 const picks = JSON.parse(readFileSync(new URL("content/recommendations.json", root), "utf8"));
+const gallery = JSON.parse(readFileSync(new URL("content/photo-index.json", root), "utf8"));
+const find = createSearch(picks, gallery);
+for (const { id, number } of gallery) {
+  assert.equal(find("Frame " + number)[0]?.href, "./archive.html#frame-" + id);
+  assert.equal(find("Frame " + Number(number))[0]?.photo, id);
+}
+for (const place of places) {
+  assert(find(place.name).some(result => result.href === "./stories.html#map/" + place.id));
+}
+for (const [term, expected] of [
+  ["Jimoa", "./work.html#jimoa"], ["recast", "./work.html#recast-heading"],
+  ["Iguazu Falls", "./stories.html#map/iguazu"], ["UK", "./stories.html#map?region=United%20Kingdom"],
+  ["postcard", "./archive.html#postcard"], ["play golf", "./index.html#play-golf"],
+]) assert.equal(find(term)[0]?.href, expected, "Search for " + term);
+assert.equal(find("nonexistent-1234").length, 0);
+assert.equal(createSearch()("Hakone")[0].href, "./stories.html#map/hakone");
+for (const { title, id } of picks) {
+  assert(find(title).some(result => result.href === "./recommendations.html#" + id));
+}
+for (const file of ["site.js", "portfolio.js", "gallery.js", "stories.js", "song-picker.js", "postcard.js",
+  "portfolio.css", "gallery.css", "interiors.css", "stories.css", "scripts/build-recommendations.mjs"]) {
+  assert.doesNotMatch(readFileSync(new URL(file, root), "utf8"), noArrows, file + " keeps generated controls arrow-free");
+}
 const favorites = readFileSync(new URL("recommendations.html", root), "utf8");
 for (const pick of picks) {
   assert(favorites.includes(`id="${pick.id}"`), `Rebuild Favorites to include ${pick.id}`);

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>Jimoa A · Landscape sleeve · refined v2</title>
+<desc>Editable vector icon: a warm ivory record sleeve, dusky green vinyl, and a muted terracotta place-memory motif. Flat colors, no simulated texture.</desc>
+<g id="Background" inkscape:label="Background" inkscape:groupmode="layer"><rect width="1024" height="1024" rx="228" fill="#365E50"/></g>
+<g id="Vinyl" inkscape:label="Vinyl record" inkscape:groupmode="layer">
+ <circle id="Record" cx="752" cy="512" r="215" fill="#153D33"/>
+ <circle id="Groove" cx="752" cy="512" r="191" fill="none" stroke="#78917A" stroke-width="5"/>
+ <circle id="Label" cx="752" cy="512" r="87" fill="#BE7157"/>
+ <circle id="Spindle" cx="752" cy="512" r="13" fill="#153D33"/>
+</g>
+<g id="Sleeve" inkscape:label="Personal record sleeve" inkscape:groupmode="layer" transform="translate(-15 0) rotate(-8 437 512)">
+ <rect id="Ivory-sleeve" x="137" y="212" width="600" height="600" rx="10" fill="#F2E7D1"/>
+ <path id="Heart" d="M224 337 C212 324 195 312 195 300 C195 282 217 278 226 293 C237 275 259 281 259 299 C259 312 240 328 224 337 Z" fill="#BE7157"/>
+ <g id="Landscape" inkscape:label="Landscape · two sculpted hills and sun" inkscape:groupmode="layer">
+  <circle id="Sun" cx="527" cy="444" r="76" fill="#BE7157"/>
+  <path id="Far-hill" d="M237 565 C309 545 352 490 400 490 C449 490 464 523 501 523 C530 523 555 501 582 505 C612 509 633 536 660 557 L660 609 L237 609 Z" fill="#78917A"/>
+  <path id="Near-hill" d="M224 597 C276 579 314 542 355 531 C398 519 426 539 462 565 C503 595 556 611 660 609 L660 652 L224 652 Z" fill="#365E50"/>
+</g>
+</g>
+</svg>

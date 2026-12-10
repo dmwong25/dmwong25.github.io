@@ -5,17 +5,28 @@ const photoFigures = [...document.querySelectorAll("[data-photo-year]")];
 const galleryItems = [...document.querySelectorAll("[data-gallery-item]")];
 const filters = [...document.querySelectorAll("[data-filter]")];
 const galleryCount = document.querySelector("[data-gallery-count]");
+const gallery = document.querySelector("[data-gallery]");
 const toolbar = document.querySelector("[data-gallery-toolbar]");
 const openFilters = document.querySelector("[data-open-filters]");
 const filterPanel = document.getElementById("photo-tools");
+const shortcuts = document.querySelector("[data-gallery-shortcuts]");
+const jumpFilters = shortcuts.querySelector("[data-jump-filters]");
+const quickCount = shortcuts.querySelector("[data-quick-count]");
+let returnPhoto;
 const randomFrame = document.querySelector("[data-random-frame]");
 const layouts = document.querySelectorAll("[data-layout]");
 openFilters?.addEventListener("click", () => {
   filterPanel.hidden = !filterPanel.hidden;
   openFilters.setAttribute("aria-expanded", String(!filterPanel.hidden));
+  if (!filterPanel.hidden || !returnPhoto) return;
+  const target = visibleItems.includes(returnPhoto) ? returnPhoto : visibleItems[0];
+  returnPhoto = null;
+  if (target) {
+    target.scrollIntoView({ block: "center", behavior: "instant" });
+    target.focus({ preventScroll: true });
+  }
 });
 layouts.forEach(button => button.addEventListener("click", () => {
-  const gallery = document.querySelector("[data-gallery]");
   gallery.classList.toggle("as-index", button.dataset.layout === "index");
   gallery.classList.toggle("as-sheet", button.dataset.layout === "sheet");
   layouts.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
@@ -52,22 +63,30 @@ const updateSavedControls = () => {
   );
 };
 
-const searchable = photoFigures.map(figure => [
-  figure.querySelector("img").alt,
-  figure.querySelector("figcaption span").textContent,
-  figure.querySelector("time").textContent,
-  figure.dataset.photoSubject,
-  figure.dataset.photoYear,
-].join(" ").toLocaleLowerCase());
+const placeByFrame = new Map();
+for (const place of places) {
+  for (const id of place.frames) placeByFrame.set(id, place);
+  const cover = covers[place.id]?.frame;
+  if (cover) placeByFrame.set(cover, place);
+}
+const fold = text => text.normalize("NFD").replace(/[\u0300-\u036fʻ’'.,]/g, "").toLowerCase().trim();
+const searchable = photoFigures.map(figure => {
+  const place = placeByFrame.get(figure.id.slice("frame-".length));
+  return fold([
+    figure.querySelector("img").alt,
+    figure.querySelector("figcaption span").textContent,
+    figure.querySelector("time").textContent,
+    figure.dataset.photoSubject,
+    figure.dataset.photoYear,
+    place?.name,
+    place?.region,
+  ].join(" "));
+});
 
 const filterPhotos = (year) => {
   activeYear = year;
   const subject = subjectFilter?.value || "all";
-  const terms = (photoSearch?.value || "")
-    .trim()
-    .toLocaleLowerCase()
-    .split(/\s+/)
-    .filter(Boolean);
+  const terms = fold(photoSearch.value).split(/\s+/).filter(Boolean);
   photoFigures.forEach((figure, index) => {
     figure.hidden =
       (year !== "all" && figure.dataset.photoYear !== year) ||
@@ -85,7 +104,9 @@ const filterPhotos = (year) => {
   if (openFilters) {
     const total = Number(year !== "all") + Number(subject !== "all") + Number(terms.length > 0);
     openFilters.textContent = total ? `Filters (${total})` : "Filters";
+    jumpFilters.textContent = openFilters.textContent;
   }
+  quickCount.textContent = visibleItems.length + (visibleItems.length === 1 ? " photo" : " photos");
   if (galleryCount)
     galleryCount.textContent = `${visibleItems.length} ${visibleItems.length === 1 ? "photograph" : "photographs"}`;
   if (emptyGallery) emptyGallery.hidden = visibleItems.length !== 0;
@@ -147,6 +168,34 @@ filters.forEach((button) =>
   button.addEventListener("click", () => filterPhotos(button.dataset.filter)),
 );
 if (toolbar) toolbar.hidden = false;
+if ("IntersectionObserver" in window) {
+  quickCount.textContent = visibleItems.length + " photos";
+  let toolsInView = true;
+  let galleryInView = false;
+  const observeToolbar = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === toolbar) toolsInView = entry.isIntersecting;
+      if (entry.target === gallery) galleryInView = entry.isIntersecting;
+    }
+    shortcuts.hidden = toolsInView || !galleryInView;
+  });
+  observeToolbar.observe(toolbar);
+  observeToolbar.observe(gallery);
+}
+jumpFilters.addEventListener("click", () => {
+  const middle = innerHeight / 2;
+  returnPhoto = visibleItems.find(item => item.getBoundingClientRect().bottom > middle) || visibleItems.at(-1);
+  if (filterPanel.hidden) openFilters.click();
+  toolbar.scrollIntoView({ block: "start", behavior: "instant" });
+  openFilters.focus({ preventScroll: true });
+});
+toolbar.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !filterPanel.hidden && !(event.target === photoSearch && photoSearch.value)) {
+    event.preventDefault();
+    openFilters.click();
+    if (toolbar.contains(document.activeElement) || document.activeElement === document.body) openFilters.focus();
+  }
+});
 subjectFilter?.addEventListener("change", () => filterPhotos(activeYear));
 photoSearch?.addEventListener("input", () => filterPhotos(activeYear));
 
@@ -460,11 +509,11 @@ if (galleryItems.length && lightbox) {
     image.alt = source.alt;
     caption.textContent = `${source.alt} · ${figureCaption.querySelector("span").textContent} · ${figureCaption.querySelector("time").textContent}`;
     const frame = item.closest("figure").id.slice("frame-".length);
-    const place = places.find(location => location.frames.includes(frame) || covers[location.id]?.frame === frame);
+    const place = placeByFrame.get(frame);
     if (place) {
       const map = document.createElement("a");
       map.href = "./stories.html#map/" + place.id + (place.frames.includes(frame) ? "/" + frame : "");
-      map.textContent = place.name + " ↗";
+      map.textContent = place.name;
       map.setAttribute("aria-label", "See " + place.name + " on the travel map");
       caption.append(" · ", map);
     }

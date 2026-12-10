@@ -45,12 +45,57 @@ let requested = 0;
 let revision = 0;
 let transition;
 let captionTransition;
-async function advance(direction) {
-  requested = (requested + direction + frames.length) % frames.length;
-  const index = requested;
+const strip = $(".cover-strip");
+const choices = frames.map(([id, title], index) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.cover = id;
+  button.setAttribute("aria-label", title);
+  const preview = new Image(60, 40);
+  preview.src = "./assets/photos/small/frame-" + id + ".webp";
+  preview.alt = "";
+  preview.draggable = false;
+  button.append(preview);
+  button.addEventListener("click", () => showFrame(index, Math.sign(index - current)));
+  strip.append(button);
+  return button;
+});
+function markCover() {
+  choices.forEach((button, index) => {
+    button.setAttribute("aria-pressed", String(index === current));
+    button.tabIndex = index === current ? 0 : -1;
+    const distance = (index - current + frames.length) % frames.length;
+    if (distance === 1) button.dataset.step = "1";
+    else if (distance === frames.length - 1) button.dataset.step = "-1";
+    else delete button.dataset.step;
+  });
+}
+markCover();
+strip.hidden = false;
+function writeCoverLink() {
+  const link = new URL(location.href);
+  if (current === 0) link.searchParams.delete("cover");
+  else link.searchParams.set("cover", frames[current][0]);
+  if (link.href !== location.href) history.replaceState(history.state, "", link);
+}
+function restoreCover() {
+  const key = new URLSearchParams(location.search).get("cover");
+  const index = frames.findIndex(([id]) => id === key);
+  if (index < 0 && key !== null) writeCoverLink();
+  if (requested !== Math.max(index, 0)) showFrame(Math.max(index, 0));
+}
+function advance(direction) {
+  showFrame((requested + direction + frames.length) % frames.length, direction);
+}
+async function showFrame(index, direction = 0) {
+  requested = index;
   const request = ++revision;
   const [id, title, alt, x] = frames[index];
   error.textContent = "";
+  if (index === current) {
+    writeCoverLink();
+    return;
+  }
   const next = id === "49" ? new Image(1280, 853) : new Image(1800, 1200);
   next.className = "developed";
   next.alt = alt;
@@ -59,7 +104,10 @@ async function advance(direction) {
   try {
     await next.decode();
   } catch {
-    if (revision === request) error.textContent = "Photo unavailable. Try another frame.";
+    if (revision === request) {
+      error.textContent = "Photo unavailable. Try another frame.";
+      writeCoverLink();
+    }
     return;
   }
   if (revision !== request) return;
@@ -70,10 +118,13 @@ async function advance(direction) {
   art.dataset.frame = id;
   art.append(next);
   current = index;
+  markCover();
   counter.textContent = String(index + 1).padStart(2, "0") + " / " + String(frames.length).padStart(2, "0");
   caption.textContent = title;
   caption.href = "./archive.html#frame-" + id;
-  if (reduceMotion.matches || !next.animate) {
+  writeCoverLink();
+  if (pair.open) pairPhoto();
+  if (!direction || reduceMotion.matches || !next.animate) {
     previous.remove();
     transition = null;
     return;
@@ -93,28 +144,30 @@ caption.addEventListener("click", event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   history.replaceState({ ...history.state, selectedPrint: caption.hash }, "");
 });
-window.addEventListener("pageshow", async () => {
-  const index = frames.findIndex(([id]) => "#frame-" + id === history.state?.selectedPrint);
-  if (index < 0) return;
-  if (index !== current) await advance(index - requested);
+window.addEventListener("pageshow", () => {
+  if (!history.state?.selectedPrint) return;
   caption.focus({ preventScroll: true });
   history.replaceState({ ...history.state, selectedPrint: null }, "");
 });
-for (const button of cover.querySelectorAll("[data-step]")) {
-  button.hidden = false;
-  button.addEventListener("click", () => advance(Number(button.dataset.step)));
-}
+window.addEventListener("popstate", restoreCover);
 document.addEventListener("keydown", event => {
   if (event.altKey || event.ctrlKey || event.metaKey || $("dialog[open], .masthead.expanded")) return;
   if (cover.getBoundingClientRect().bottom < innerHeight / 2) return;
-  if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+  const inStrip = strip.contains(event.target);
+  if (inStrip && (event.key === "Home" || event.key === "End")) {
+    event.preventDefault();
+    const index = event.key === "Home" ? 0 : choices.length - 1;
+    choices[index].focus({ preventScroll: true });
+    showFrame(index, Math.sign(index - current));
+  } else if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
     event.preventDefault();
     advance(event.key === "ArrowRight" ? 1 : -1);
+    if (inStrip) choices[requested].focus({ preventScroll: true });
   }
 });
 let touch;
 cover.addEventListener("pointerdown", event => {
-  if (!event.isPrimary || event.target.closest("a, button")) return;
+  if (!event.isPrimary || event.button !== 0 || event.target.closest("a, button")) return;
   touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
   cover.setPointerCapture(event.pointerId);
 });
@@ -152,7 +205,7 @@ $("[data-song-picker]").addEventListener("song:draw", event => {
   songId = event.detail.url.split("/").at(-1);
   updatePostcard();
 });
-function openPair() {
+function pairPhoto() {
   const [id, title, alt] = frames[current];
   const changed = pair.dataset.frame !== id;
   pair.dataset.frame = id;
@@ -165,16 +218,15 @@ function openPair() {
     $("[data-song-result]").replaceChildren();
   }
   updatePostcard();
-  pair.showModal();
   if (!songId) $("[data-pick-song]").click();
 }
+function openPair() {
+  pair.showModal();
+  pairPhoto();
+}
+restoreCover();
 $("[data-pair]").hidden = false;
 $("[data-pair]").addEventListener("click", openPair);
-$("[data-listen]").addEventListener("click", event => {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  openPair();
-});
 
 const green = $(".green");
 const ball = $("[data-ball]");

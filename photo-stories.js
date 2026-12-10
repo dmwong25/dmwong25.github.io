@@ -11,137 +11,137 @@ export const songs = [
 export const stories = [
   {
     id: "south", title: "Iguazú to the Andes", period: "July 2026", song: songs[0],
-    intro: "Five photographs from July. The wet path and the falls came first, then the salt pools and the stonework at Machu Picchu.",
+    intro: "From the paths at Iguazú Falls to the salt pools and stonework in Peru.",
     frames: [
       { id: "55", width: 1800, number: "03", date: "July 2026",
         alt: "A wet stone path curving through a dense bamboo grove",
-        text: "The first photograph from Iguazú has almost no water in it. Just the wet stones under the bamboo." },
+        text: "My first photo at the falls barely shows any water. Just the wet stones under the bamboo." },
       { id: "28", width: 1200, number: "56", date: "July 2026",
         alt: "A boat below a sweeping wall of tropical waterfalls",
-        text: "From the river, the boat is the only thing that gives away the height of the falls." },
+        text: "It’s hard to tell how high the falls are until you spot the boat." },
       { id: "45", width: 1800, number: "22", date: "July 2026",
         alt: "A rainbow above a walkway across misty waterfalls",
-        text: "The view from the walkway. There’s a rainbow in the spray and a line of people almost hidden behind it." },
+        text: "The spray almost hides the people on the walkway below the rainbow." },
       { id: "47", width: 1800, number: "24", date: "July 2026",
         alt: "Pale terraced salt pools descending through a mountain valley",
-        text: "A few days later, in Peru. From above, the paths between the salt pools look thinner than the railings at the falls." },
+        text: "A few days later in Peru, the paths between the salt pools looked thinner than the railings at the falls." },
       { id: "65", width: 1200, number: "13", date: "July 2026",
         alt: "Mountain peaks and stone ruins framed by a dark stone window",
-        text: "The last frame is from Machu Picchu. Through one opening in the stone, the mountains fill the whole window." }
+        text: "At Machu Picchu, the mountains fill a single stone window." }
     ],
   },
   {
     id: "winter", title: "Seoul to Jiufen", period: "November and December 2023", song: songs[3],
-    intro: "A station in Seoul, the lake at Hakone and two photographs from the same day on Taiwan’s northeast coast.",
+    intro: "A station in Seoul, a lake in Hakone and an evening on Taiwan’s northeast coast.",
     frames: [
       { id: "71", width: 1350, number: "19", date: "November 2023",
         alt: "Trains and passengers beneath repeating beams of a glass station roof",
-        text: "Seoul in November. All those beams above the tracks come down to a single point at the end of the platform." },
+        text: "All those beams seem to meet at the far end of the platform." },
       { id: "70", width: 1350, number: "18", date: "December 2023",
         alt: "A person standing beneath a red torii gate at the edge of a lake",
-        text: "Nine days later, at the lake in Hakone. The torii is so large that the person under it almost disappears." },
+        text: "Nine days later in Hakone, the person under the torii almost disappears." },
       { id: "68", width: 1800, number: "16", date: "December 2023",
         alt: "Temple roof dragons and a decorative tower above a hazy coast",
-        text: "In the hills near Jiufen, the roofline is sharp enough to make out each dragon. The coastline behind it fades into the haze." },
+        text: "I can make out every dragon on the roof. The coastline behind it is lost in the haze." },
       { id: "69", width: 1350, number: "17", date: "December 2023",
         alt: "Rows of red lanterns hanging above a night market",
-        text: "Jiufen that evening. The red from the gate in Hakone turns up again, this time in row after row of lanterns." }
+        text: "That evening in Jiufen, the red of the Hakone gate turned up again in rows of lanterns." }
     ],
   },
   {
     id: "north", title: "Fairbanks after dark", period: "January 2025", song: songs[2],
-    intro: "Three frames of the northern lights in Fairbanks. Watch what happens to the sense of scale when the foreground drops out.",
+    intro: "Three views of the northern lights from Fairbanks.",
     frames: [
       { id: "01", width: 1350, number: "30", date: "January 2025",
         alt: "Aurora ribbons above a silhouetted figure and trees",
-        text: "There’s a person at the bottom of this one. I like having someone in the frame to look up with." },
+        text: "I like having someone in the frame to look up with." },
       { id: "10", width: 1800, number: "39", date: "January 2025",
         alt: "Vivid green aurora sweeping across a starry sky",
-        text: "Point the camera higher and the horizon is gone. There’s just the bend in the green light and a scattering of stars." },
+        text: "I pointed the camera higher until the horizon disappeared." },
       { id: "11", width: 1800, number: "40", date: "January 2025",
         alt: "Green and violet aurora above a snowy horizon",
-        text: "Back at the horizon, you can see the snow picking up some of the color from the sky." }
+        text: "The snow picked up a little of the green from the sky." }
     ],
   },
   {
     id: "pacific", title: "A week in June", period: "June 2025", song: songs[5],
-    intro: "Tokyo, Singapore and Hong Kong, all in the space of six days. I’m in the first photograph if you look closely.",
+    intro: "Tokyo, Singapore and Hong Kong in six days.",
     frames: [
       { id: "58", width: 1200, number: "06", date: "June 2025",
         alt: "A photographer reflected among glowing glass spheres",
-        text: "Tokyo, June 2. There are a few versions of me in the glass. The easiest way to find one is to look for the camera." },
+        text: "There are a few versions of me in the glass. Look for the camera." },
       { id: "59", width: 1200, number: "07", date: "June 2025",
         alt: "A curved pink building rising against a pale blue sky",
-        text: "Singapore, June 6. Outside, the curve of a pink building cuts the sky in two." },
+        text: "Four days later in Singapore, a pink building cuts the sky in two." },
       { id: "67", width: 1800, number: "15", date: "June 2025",
         alt: "Turquoise stained-glass lamps above a warmly lit bar and bartender",
-        text: "The same day, indoors. The lamps are the brightest things in the room, but look just underneath them for the bartender." },
+        text: "The bartender is just visible under the pool of light from the lamps." },
       { id: "15", width: 1800, number: "44", date: "June 2025",
         alt: "A red-sailed boat crossing Hong Kong harbour",
-        text: "Hong Kong, June 7. The boat is small enough to get lost against the buildings across the harbour. The red sail gives it away." }
+        text: "Without the red sail, I’d lose the boat against the buildings across the harbour." }
     ],
   },
   {
     id: "california", title: "Southern California", period: "2024 to 2026", song: songs[1],
-    intro: "Two evenings in Los Angeles, almost two years apart, with a trip out to the desert in between.",
+    intro: "Two evenings in Los Angeles, almost two years apart, with a trip to the desert in between.",
     frames: [
       { id: "05", width: 1800, number: "34", date: "June 2024",
         alt: "Downtown Los Angeles under a soft pink and blue evening sky",
-        text: "Downtown Los Angeles in June 2024. The buildings are just beginning to lose their color against the pink sky." },
+        text: "The last bit of color is fading from the buildings downtown." },
       { id: "56", width: 1200, number: "04", date: "March 2025",
         alt: "A person sitting on a broad rock arch against a deep blue sky",
-        text: "Out by Joshua Tree the following March, looking up at the arch. The person on top gives you an idea of how big it is." },
+        text: "The person sitting on top gives the arch its scale." },
       { id: "60", width: 1800, number: "08", date: "March 2026",
         alt: "A baseball stadium beneath pink twilight clouds",
-        text: "Back in Los Angeles at Dodger Stadium, the sky is that same pink. This time the lights are already on." }
+        text: "That same pink sky over Dodger Stadium, this time with the lights on." }
     ],
   },
   {
     id: "bay", title: "Around the Bay", period: "February to September 2026", song: songs[5],
-    intro: "Four days out with a camera. A walk to the lighthouse at Point Reyes, two afternoons on the coast and a night at Bill Graham.",
+    intro: "Three days on the coast and a night at Bill Graham.",
     frames: [
       { id: "22", width: 1800, number: "51", date: "February 2026",
         alt: "A coastal lighthouse below a long descending path",
-        text: "Point Reyes in February. You can see the whole walk down to the lighthouse from the top of the stairs." },
+        text: "From the top of the stairs you can see the whole walk down to the lighthouse." },
       { id: "66", width: 1800, number: "14", date: "June 2026",
         alt: "A turquoise lifeguard tower on an empty beach beside breaking waves",
-        text: "Half Moon Bay in June. Just the lifeguard tower, the break in the waves and a long stretch of empty sand." },
+        text: "A lifeguard tower, breaking waves and an empty stretch of sand." },
       { id: "63", width: 1800, number: "11", date: "August 2026",
         alt: "Green and blue chairlift seats suspended against a clear blue sky",
-        text: "On the Santa Cruz coast, looking straight up at the chairlift. From this angle there’s no sign of the boardwalk below." },
+        text: "Looking straight up at the chairlift leaves the whole boardwalk out of the frame." },
       { id: "49", width: 1280, number: "25", date: "September 2026",
         alt: "Confetti above the stage and audience at a wave to earth concert",
-        text: "San Francisco in September. That’s wave to earth on stage at Bill Graham Civic Auditorium, just behind the confetti." }
+        text: "That’s wave to earth on stage at Bill Graham Civic Auditorium, just behind the confetti." }
     ],
   },
   {
     id: "new-york", title: "New York, three visits", period: "September 2025 to June 2026", song: songs[4],
-    intro: "A September weekend on Long Island, Thanksgiving week in the city and a rainy night back in Manhattan the following June.",
+    intro: "A weekend on Long Island, Thanksgiving in the city and a rainy night in Manhattan.",
     frames: [
       { id: "18", width: 1800, number: "47", date: "September 2025",
         alt: "A golf fairway lined with spectators beneath a wide blue sky",
-        text: "At Bethpage, the gallery lines both sides of the fairway. All that open sky makes the crowd look like a single thin line." },
+        text: "From here, the gallery at Bethpage looks like two thin lines along the fairway." },
       { id: "62", width: 1800, number: "10", date: "November 2025",
         alt: "Amber arches and rows of seats facing a closed theater curtain",
-        text: "Before the curtain goes up, the arches and the rows of seats echo each other all the way to the stage." },
+        text: "Before the curtain went up, the rows of seats echoed the curve of the arches." },
       { id: "61", width: 1200, number: "09", date: "November 2025",
         alt: "A lit skyscraper disappearing into fog behind bare branches",
-        text: "Three days later, outside. The windows are lit in neat rows, but the top of the building is lost in the fog." },
+        text: "Three days later, the top of the building disappeared into the fog." },
       { id: "53", width: 1200, number: "01", date: "June 2026",
         alt: "Bright billboards reflected in a narrow pavement puddle at night",
-        text: "Back in Manhattan in June. This time, the best view of the lights was down by my shoes." }
+        text: "The best view of the lights was down by my shoes." }
     ],
   },
   {
     id: "river", title: "Across the Río de la Plata", period: "June 2026", song: songs[2],
-    intro: "The same stretch of water separates Buenos Aires and Colonia del Sacramento. These two frames are a day apart.",
+    intro: "Two sides of the Río de la Plata, a day apart.",
     frames: [
       { id: "25", width: 1200, number: "53", date: "June 2026",
         alt: "A broad city avenue leading toward a distant obelisk",
-        text: "Buenos Aires. The avenue stretches so far into the distance that the Obelisco looks almost as narrow as a flagpole." },
+        text: "At the far end of the avenue, the Obelisco looks as thin as a flagpole." },
       { id: "26", width: 1800, number: "54", date: "June 2026",
         alt: "A person waving Uruguay's flag beside a quiet harbour",
-        text: "Colonia del Sacramento, the next day. The buildings give way to an open waterfront and the blue and white of Uruguay’s flag." }
+        text: "The next day in Colonia, an open waterfront and the blue and white of Uruguay’s flag." }
     ],
   },
 ];

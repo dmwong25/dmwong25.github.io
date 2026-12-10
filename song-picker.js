@@ -106,7 +106,7 @@ if (picker) {
     button.setAttribute("aria-disabled", "true");
     try {
       if (!draw) {
-        status.textContent = "Opening my song collection…";
+        status.textContent = "Loading songs…";
         const tracks = await loadSongLibrary();
         total = tracks.length;
         draw = createSongDraw(tracks);
@@ -142,7 +142,7 @@ if (picker) {
         if (index) artists.append(", ");
         artists.append(link(artist.name, artist.url));
       });
-      const listen = link("Listen ↗", track.url);
+      const listen = link("Listen", track.url);
       listen.className = "text-link";
       copy.append(heading, artists, listen);
       result.replaceChildren(artwork, copy);
@@ -153,18 +153,18 @@ if (picker) {
         musicCard.hidden = false;
       }
       picker.dispatchEvent(new CustomEvent("song:draw", { detail: track }));
-      button.textContent = "Pick another song ↻";
+      button.textContent = "Pick another song";
       status.replaceChildren();
       const announcement = document.createElement("span");
       announcement.className = "sr-only";
       announcement.textContent = `${track.title} by ${track.artists.map((a) => a.name).join(", ")}. `;
       status.append(
         announcement,
-        `Picking from ${total} liked songs. No repeats until you’ve seen them all.`,
+        `${total} songs · Shuffled without repeats`,
       );
     } catch {
       status.textContent = "The songs couldn’t load. Please try again.";
-      button.textContent = "Try again ↻";
+      button.textContent = "Try again";
     } finally {
       button.removeAttribute("aria-disabled");
     }

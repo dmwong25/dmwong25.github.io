@@ -55,7 +55,10 @@ const fold = text => text.normalize("NFD").replace(/[\u0300-\u036fʻ’'.,]/g, "
 const byYear = item => item.frames.filter(id => trip ? findFrame(id).story === trip
   : !year || findFrame(id).photo.date.endsWith(String(year)));
 const dateLabel = item => item.years.filter(y => !year || y === year).join(" · ");
-const map = createMap($("[data-world]"), selectPlace);
+const map = createMap($("[data-world]"), selectPlace, selectRegion);
+const resetFilters = $("[data-clear-map]");
+const discover = $("[data-discover]");
+const seen = new Set();
 const frameLocation = photo => places.find(item => item.frames.includes(photo.id));
 const badge = $(".place-reading");
 const suggestions = $("#suggestions");
@@ -84,19 +87,20 @@ function setPanel(open, offer = true) {
 }
 function closePanel() {
   setPanel(false);
+  if (!trip) history.replaceState(null, "", filteredHash("#map"));
   globe.focus({ preventScroll:true });
 }
 $("[data-place-close]").onclick = closePanel;
 reopen.onclick = () => {
   setPanel(true);
+  if (!trip) history.replaceState(null, "", filteredHash(mapHash(place, current?.photo.id)));
   map.focus(place);
   $("[data-place-close]").focus({ preventScroll:true });
 };
 function selectResult(item) {
   suggestions.hidden = true;
   if (item.bounds) {
-    search.value = item.name;
-    filterPlaces();
+    selectRegion(item.name);
   } else selectPlace(item);
   globe.focus({ preventScroll:true });
 }
@@ -130,25 +134,46 @@ $(".atlas-search").addEventListener("focusout",e => {
   if (!e.currentTarget.contains(e.relatedTarget)) suggestions.hidden = true;
 });
 document.addEventListener("keydown", e => {
-  if (e.key !== "Escape" || !mapMode || viewer.open) return;
+  if (e.key !== "Escape" || !mapMode || document.querySelector("dialog[open]")) return;
   if ($(".map-info").open) $(".map-info").open = false;
   else if (!suggestions.hidden) { suggestions.hidden = true; globe.focus(); }
   else if (document.activeElement === search && search.value) return;
   else if (!badge.hidden) closePanel();
   else if (trip) $("[data-trip-close]").click();
-  else location.hash = "stories";
+  else if (!resetFilters.hidden) resetFilters.click();
 });
 
 function selectPlace(item, center = true) {
   suggestions.hidden = true;
   $(".map-info").open = false;
   centerMap = center;
-  choose(mapHash(item, byYear(item)[0]), true);
+  const hash = mapHash(item, byYear(item)[0]);
+  choose(trip ? hash : filteredHash(hash), !!trip || location.hash.startsWith("#map/"));
 }
+function selectRegion(name) {
+  if (trip || !name) return;
+  search.value = "";
+  regions.value = name;
+  filterPlaces(true);
+}
+discover.onclick = () => {
+  const pool = matches.filter(item => byYear(item).length || selectedCover(item));
+  if (badge.hidden && reopen.hidden) seen.clear();
+  else seen.add(place.id);
+  let choices = pool.filter(item => !seen.has(item.id));
+  if (!choices.length) {
+    seen.clear();
+    choices = pool.filter(item => item !== place);
+  }
+  if (!choices.length) return;
+  const next = choices[Math.floor(Math.random() * choices.length)];
+  seen.add(next.id);
+  selectPlace(next);
+};
 function showTrip() {
   $(".atlas-tools").hidden = !!trip;
   tripStrip.hidden = !trip;
-  $("[data-map-hint]").textContent = trip ? "In photo order · Approximate locations" : "Drag to explore · Select a stack to zoom in";
+  $("[data-map-hint]").textContent = trip ? "In photo order · Approximate locations" : "Select a shaded region or photo";
   if (!trip) return;
   $("[data-trip-title]").textContent = trip.title;
   const film = $("[data-trip-frames]");
@@ -183,7 +208,15 @@ function showTrip() {
     search.focus({preventScroll:true});
   };
 }
-function filterPlaces() {
+// Only public region names and years belong in a shared link, never free text.
+function filteredHash(hash) {
+  const params = new URLSearchParams();
+  const area = regions.value || (!matches.length && areaMatches.length === 1 && areaMatches[0].name);
+  if (area) params.set("region", area);
+  if (year) params.set("year", year);
+  return hash + (params.size ? "?" + params : "");
+}
+function matchPlaces() {
   const query = fold(search.value);
   const alias = visitedRegions.find(item => item.alias && fold(item.alias) === query);
   const value = alias ? fold(alias.name) : query;
@@ -195,25 +228,20 @@ function filterPlaces() {
   }
   matches = places.filter(matchesFilter);
   areaMatches = visitedRegions.filter(matchesFilter);
+}
+function filterPlaces(push = false) {
+  matchPlaces();
   const target = matches.includes(place) ? place : matches[0];
   years.value = year;
-  if (target) {
-    const single = matches.length === 1 && !areaMatches.length;
-    centerMap = single;
-    const next = target === place && byYear(target).includes(current?.photo.id) ? current.photo.id : byYear(target)[0];
-    choose(mapHash(target,next),true);
-    if (!single) {
-      setPanel(false,false);
-      if (year || value || regions.value) map.fit([...matches, ...areaMatches]);
-      else map.reset();
-    }
-  } else {
-    history.replaceState(null, "", "#map");
-    document.title = (areaMatches.length === 1 ? areaMatches[0].name + " · " : "") + "Travel atlas · David Wong";
-    $("[data-mode=stories]").href = "#stories";
-    showPlace();
-    map.fit(areaMatches);
+  const single = matches.length === 1 && !areaMatches.length;
+  let hash = "#map";
+  if (single) {
+    const frames = byYear(target);
+    const next = target === place && frames.includes(current?.photo.id) ? current.photo.id : frames[0];
+    hash = mapHash(target,next);
   }
+  centerMap = single;
+  choose(filteredHash(hash), !push);
   suggest();
 }
 for (const value of [0, ...yearList]) {
@@ -227,9 +255,9 @@ for (const [label, names] of [["Countries & regions", countries], ["US states", 
   for (const name of names) group.append(new Option(name, name));
   regions.append(group);
 }
-regions.onchange = filterPlaces;
-years.onchange = () => { year = +years.value; filterPlaces(); };
-search.addEventListener("input", filterPlaces);
+regions.onchange = () => filterPlaces(true);
+years.onchange = () => { year = +years.value; filterPlaces(true); };
+search.addEventListener("input", () => filterPlaces());
 function clearFilters() {
   areaMatches = trip ? [] : visitedRegions;
   search.value = "";
@@ -237,10 +265,10 @@ function clearFilters() {
   year = 0;
   years.value = 0;
 }
-$(".empty-atlas button").onclick = () => {
+resetFilters.onclick = $(".empty-atlas button").onclick = () => {
   clearFilters();
   filterPlaces();
-  search.focus();
+  search.focus({preventScroll:true});
 };
 document.querySelectorAll("[data-stop]").forEach(button => {
   button.onclick = () => selectPlace(matches[(matches.indexOf(place)+Number(button.dataset.stop)+matches.length)%matches.length]);
@@ -256,7 +284,7 @@ function nearbyStories() {
     image.src = smallPhoto(photo);
     image.alt = "";
     const name = document.createElement("span");
-    name.textContent = location.name + " ↗";
+    name.textContent = location.name;
     const description = document.createElement("small");
     description.textContent = photo.date + " · " + (distance < 1 ? "Same place" : "≈ " + Math.max(10, Math.round(distance/10)*10).toLocaleString("en-US") + " km away");
     link.append(image, name, description);
@@ -266,15 +294,18 @@ function nearbyStories() {
 
 function showPlace() {
   const count = matches.length;
-  const detailRequested = !!location.hash.split("/")[1];
+  const detailRequested = location.hash.startsWith("#map/");
   setPanel(!!count && detailRequested, false);
-  reopen.textContent = place.name + " ↗";
+  reopen.textContent = place.name;
+  reopen.setAttribute("aria-label", "Show details for " + place.name);
   const prints = matches.reduce((n,item) => n + byYear(item).length + Number(!!selectedCover(item)), 0);
   const areaLabel = areaMatches.length === 1 ? areaMatches[0].name : areaMatches.length + " regions";
   $("[data-results]").textContent = !count && areaMatches.length ? areaLabel + " · Visited" :
     count + (count === 1 ? " place" : " places") + " · " + prints + (prints === 1 ? " photograph" : " photographs");
   $("[data-map-hint]").hidden = !count;
-  map.update(matches, place, centerMap, item => {
+  resetFilters.hidden = !!trip || !(year || regions.value || search.value);
+  discover.hidden = !!trip || !matches.some(item => (!detailRequested || item !== place) && (byYear(item).length || selectedCover(item)));
+  map.update(matches, detailRequested ? place : null, centerMap, item => {
     const frame = (item === place ? current?.photo.id : byYear(item)[0]) || selectedCover(item)?.frame;
     if (frame) return { key: frame, src: "./assets/photos/small/frame-" + frame + ".webp" };
     if (selectedCover(item)) return { key: item.id, src: "./assets/atlas/covers/small/" + item.id + ".webp" };
@@ -284,7 +315,7 @@ function showPlace() {
   if (!count) return;
   const cover = selectedCover(place);
   const hasPhoto = Boolean(current || cover);
-  $("[data-entry-number]").textContent = "Place " + number(matches.indexOf(place)+1) + " / " + number(count);
+  $("[data-entry-number]").textContent = number(matches.indexOf(place)+1) + " / " + number(count);
   document.querySelectorAll("[data-stop]").forEach(button => button.disabled = count === 1);
   $(".place-image").hidden = !hasPhoto;
   $(".place-nearby").hidden = hasPhoto;
@@ -306,8 +337,8 @@ function showPlace() {
   }
   if (!hasPhoto) {
     $("[data-place-copy]").textContent = place.note || (place.frames.length || coverFor(place)
-      ? "My photos from this stop are from a different year."
-      : "This stop is in my albums. I haven’t picked a photo for it yet.");
+      ? "No photo from this year."
+      : "No photo here yet.");
     nearbyStories();
     return;
   }
@@ -319,9 +350,9 @@ function showPlace() {
   $("[data-read-story]").href = storyHash(photo);
   $("[data-map-trip]").hidden = !!trip || new Set(story.frames.map(frameLocation)).size < 2;
   $("[data-map-trip]").href = "#map/" + place.id + "/" + photo.id + "/trip";
-  $("[data-read-story]").textContent = "Read “" + story.title + "” →";
+  $("[data-read-story]").textContent = "Read “" + story.title + "”";
   $("[data-place-song]").href = trackLink(story.song);
-  $("[data-place-song]").textContent = story.song.title + " · " + story.song.artist + " ↗";
+  $("[data-place-song]").textContent = story.song.title + " · " + story.song.artist;
   $("[data-place-card]").href = postcardLink(photo, story.song);
 }
 
@@ -341,16 +372,18 @@ function showStory() {
   updateImage(art, photo);
   $("[data-count]").textContent = number(i+1) + " / " + number(story.frames.length);
   $("[data-period]").textContent = story.period;
+  $("[data-period]").hidden = story.period === photo.date || i > 0;
   $("[data-title]").textContent = story.title;
   $("[data-intro]").textContent = story.intro;
+  $("[data-intro]").hidden = i > 0;
   $("[data-copy]").textContent = photo.text;
   $("[data-caption-date]").textContent = "Frame " + photo.number + " · " + photo.date;
   const locate = $("[data-locate]");
   locate.hidden = false;
   locate.href = mapHash(place,photo.id);
-  locate.textContent = place.name + " ↗";
+  locate.textContent = place.name + " on map";
   $("[data-soundtrack]").href = trackLink(story.song);
-  $("[data-soundtrack] span").textContent = story.song.title + " · " + story.song.artist + " ↗";
+  $("[data-soundtrack] span").textContent = story.song.title + " · " + story.song.artist;
   $("[data-card]").href = postcardLink(photo, story.song);
   $("[data-next]").setAttribute("aria-label", i === story.frames.length-1 ? "Next story" : "Next photograph");
   $("[data-prev]").setAttribute("aria-label", i === 0 ? "Previous story" : "Previous photograph");
@@ -362,6 +395,10 @@ function showStory() {
       if (story === stories[n]) link.setAttribute("aria-current","true");
       else link.removeAttribute("aria-current");
     });
+    const active = chapters.querySelector("[aria-current]");
+    if (chapters.scrollWidth > chapters.clientWidth) {
+      chapters.scrollLeft += active.getBoundingClientRect().left - chapters.getBoundingClientRect().left;
+    }
     for (const frame of story.frames) {
       const link = document.createElement("a");
       link.href = storyHash(frame);
@@ -381,9 +418,10 @@ function showStory() {
   document.title = story.title + " · Photo stories · David Wong";
 }
 
-function render() {
+function render(restore = false) {
   if (viewer.open) viewer.close();
-  const [view, id, frame, mode] = location.hash.slice(1).split("/");
+  const [path, query] = location.hash.slice(1).split("?");
+  const [view, id, frame, mode] = path.split("/");
   if (mapMode !== undefined && ["contact","main"].includes(view)) return;
   const wasMap = mapMode;
   const oldTrip = trip;
@@ -395,16 +433,25 @@ function render() {
   }
   mapMode = view === "map";
   if (mapMode) {
+    if (restore && !trip) {
+      clearFilters();
+      const params = new URLSearchParams(query);
+      const region = params.get("region");
+      if ([...regions.options].some(option => option.value === region)) regions.value = region;
+      const date = Number(params.get("year"));
+      if (yearList.includes(date)) years.value = year = date;
+      matchPlaces();
+    }
     place = places.find(item => item.id === id && item.frames.includes(frame))
       || (id === "peru" && frame === "47" ? places.find(item => item.id === "maras") : null)
-      || places.find(item => item.id === id) || places[0];
-    if (!matches.includes(place) || (frame && place.frames.includes(frame) && !byYear(place).includes(frame))) {
+      || places.find(item => item.id === id) || matches[0] || places[0];
+    if (id && (!matches.includes(place) || (frame && place.frames.includes(frame) && !byYear(place).includes(frame)))) {
       matches = places;
       clearFilters();
     }
     photoSet = byYear(place);
     current = findFrame(photoSet.includes(frame) ? frame : photoSet[0]);
-    if (!wasMap && id) centerMap = true;
+    if ((!wasMap || restore) && id) centerMap = true;
   } else {
     current = findFrame(id) || findFrame(stories[0].frames[0].id);
     place = frameLocation(current.photo);
@@ -412,6 +459,7 @@ function render() {
   reader.hidden = mapMode;
   atlas.hidden = !mapMode;
   document.body.classList.toggle("atlas-open", mapMode);
+  if (wasMap !== mapMode) document.dispatchEvent(new Event("atlas:modechange"));
   $(".atlas-home").hidden = !mapMode;
   $(".map-info").open = false;
   $("[data-page-heading]").innerHTML = mapMode ? "Travel <em>atlas</em>" : "Photo <em>stories</em>";
@@ -422,13 +470,16 @@ function render() {
   if (mapMode) {
     showTrip();
     showPlace();
-    if (!id) document.title = "Travel atlas · David Wong";
+    if (!id) {
+      const area = regions.value || (!matches.length && areaMatches.length === 1 && areaMatches[0].name);
+      document.title = (area ? area + " · " : "") + "Travel atlas · David Wong";
+      if (!resetFilters.hidden) map.fit([...matches, ...areaMatches]);
+      else if (wasMap) map.reset();
+    }
     if (trip && trip !== oldTrip) map.fit(matches);
-    else if (!id && wasMap) map.reset();
   }
   else showStory();
-  $("[data-mode=map]").href = mapMode ? "#map" : mapHash(place, current.photo.id);
-  $("[data-mode=stories]").href = current ? storyHash(current.photo) : "#stories";
+  $("[data-mode=stories]").href = current && (!mapMode || id) ? storyHash(current.photo) : "#stories";
 }
 
 function step(direction) {
@@ -443,7 +494,8 @@ function step(direction) {
 }
 function switchPhoto(step) {
   const i = photoSet.indexOf(current.photo.id);
-  choose(mapHash(place, photoSet[(i+step+photoSet.length)%photoSet.length]),true);
+  const hash = mapHash(place, photoSet[(i+step+photoSet.length)%photoSet.length]);
+  choose(trip ? hash : filteredHash(hash),true);
 }
 for (const nav of [shelf, chapters]) {
   nav.addEventListener("click", event => {
@@ -490,9 +542,28 @@ art.addEventListener("click", event => {
   if (swiped && event.detail) event.preventDefault();
   swiped = false;
 });
+// Restore the link for this history entry, including on a full page reload after Back.
+for (const link of [art, placeImage]) {
+  link.addEventListener("click", event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    history.replaceState({ ...history.state, photoReturn: link.href }, "");
+  });
+}
+window.addEventListener("pageshow", () => {
+  if (!history.state?.photoReturn) return;
+  const { photoReturn, ...state } = history.state;
+  history.replaceState(state, "");
+  const link = mapMode ? placeImage : art;
+  if (link.href === photoReturn) link.focus({ preventScroll: true });
+});
+$(".skip-link").addEventListener("click", event => {
+  if (!mapMode) return;
+  event.preventDefault();
+  globe.focus({ preventScroll: true });
+});
 window.addEventListener("hashchange", () => {
   const fromMap = mapMode;
-  render();
+  render(true);
   if (fromMap !== mapMode) {
     (mapMode ? globe : $("[data-mode=stories]")).focus({ preventScroll: true });
     window.scrollTo({top:0, behavior:"instant"});
@@ -502,4 +573,4 @@ window.addEventListener("hashchange", () => {
 });
 shelf.hidden = false;
 $(".turn").hidden = false;
-render();
+render(true);

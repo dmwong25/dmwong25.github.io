@@ -10,7 +10,7 @@ For browser tests, use Node.js 20 or later. Run `npm ci` and `npx playwright ins
 
 ## Structure
 
-- `index.html` opens with six photographs. Buttons, arrow keys, and swipes change frames. Update the sequence in `portfolio.js` and keep the first image in the HTML for immediate loading.
+- `index.html` opens with six photographs. Thumbnails, arrow keys and swipes change frames. The caption opens the full photograph. A link such as `?cover=49` restores a particular cover. Update the sequence in `portfolio.js` and keep the first image in the HTML for immediate loading.
 - `work.html` pairs a project index with five linked entries. The Jimoa entry includes the original app preview and a TestFlight link. See `assets/projects/README.md` for image provenance.
 - Photos opens the fullscreen map at `stories.html#map`. A bare `archive.html` bookmark also opens the map when JavaScript is available. All photos opens the gallery at `archive.html#photo-archive`. Use `archive.html#main` for the featured reel. Direct frame and postcard links retain their destinations.
 - `stories.html` links travel stories, a world atlas and the postcard editor. Each story has an optional song. Use `#stories/15` or `#map/hong-kong/15` for a specific frame. The gallery viewer links mapped frames to the same place.
@@ -19,6 +19,8 @@ For browser tests, use Node.js 20 or later. Run `npm ci` and `npx playwright ins
 - `recommendations.html` includes selections generated from `content/recommendations.json`.
 
 Keep shared headers and footers in sync across pages. The mobile menu collapses when JavaScript is available. Core links and the gallery remain usable without it. Base styles live in `styles.css`. The song artwork and editor use `theme.css`. The cover and masthead use `portfolio.css`. Page layouts and the footer use `interiors.css`. Gallery views and the photo viewer use `gallery.css`.
+
+Search opens from the main navigation or with Ctrl+K or Command+K. The browser loads `site-search.js` and the public photo and Favorites catalogs on first use. Queries stay on the device. After adding, reordering or editing gallery photos, run `node scripts/build-photo-index.mjs` to refresh `content/photo-index.json`. The site checks compare the index with the public gallery and verify that each visible frame number leads to its stable photo ID.
 
 `site.js` handles shared navigation, the album, project index, notes, and email copying. `gallery.js` handles the filmstrip, archive and viewer. Gallery links use stable photo IDs even when the display order changes. Visitors can pair a homepage photo with a song or start a concert postcard with their latest pick on Favorites. The postcard URL carries a frame ID and optional public track ID. The editor resolves them against the gallery and local song collection before showing a printable song credit. Recipient and message text stay in the visitor’s browser. The optional putting game uses `putting.js` for aiming and shot calculations.
 
@@ -35,6 +37,8 @@ Add notes directly to `notes.html`, using stable article IDs and a homepage link
 ## Photography
 
 ### Travel atlas
+
+Choose a shaded region directly or use the region menu. Region and year filters survive reload and Back, for example `stories.html#map?region=California&year=2024`. Only public destinations and filter values go in the link. Search text stays in the browser. “Surprise me” cycles through places with photographs in the current selection. “Clear filters” brings back the full map, while the globe button resets the zoom and keeps your filters.
 
 Edit `places` in `photo-stories.js` to add a city or region. Use its public center, a stable slug, the years visited and approved archive frame IDs. A stop with no featured photos has `frames: [], album: true`. Put every featured frame into one story and one place, using its existing image description, month, display number and width. Run `npm run check` to catch mismatches. Avoid exact camera locations, home addresses and unverified stopovers.
 
