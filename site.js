@@ -6,9 +6,88 @@ if (clock) {
   const pacific = new Intl.DateTimeFormat("en-US", {
     hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles",
   });
-  const showTime = () => { clock.textContent = " · " + pacific.format(new Date()); };
+  const hour = new Intl.DateTimeFormat("en-US", {
+    hour: "numeric", hourCycle: "h23", timeZone: "America/Los_Angeles",
+  });
+  const horizon = createHorizon(clock.closest("footer"));
+  const showTime = () => {
+    const now = new Date();
+    clock.textContent = " · " + pacific.format(now);
+    const localHour = Number(hour.format(now));
+    horizon.dataset.light = localHour < 6 || localHour >= 19 ? "night" :
+      localHour < 9 || localHour >= 16 ? "gold" : "day";
+  };
   showTime();
   setInterval(showTime, 30000);
+}
+
+// A small Pacific horizon, drawn once at rest. A passing hand sends a single
+// ripple out from the point of contact. There is no idle animation loop.
+function createHorizon(footer) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("class", "horizon");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  footer.prepend(svg);
+  const element = tag => svg.appendChild(document.createElementNS(ns, tag));
+  const light = element("circle");
+  const ridges = Array.from({ length: 12 }, () => element("path"));
+  const sheen = element("path");
+  sheen.setAttribute("class", "glint");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let width, height, lines, animation, origin, start;
+  function paint(elapsed) {
+    const t = Math.min(1, elapsed / 1450);
+    const energy = 11 * Math.min(1, t * 10) * (1 - t) ** 2;
+    ridges.forEach((path, i) => {
+      const points = lines[i].map(([x, y]) => {
+        if (!energy) return x + "," + y;
+        const distance = Math.abs(x - origin) - t * 225;
+        const swell = Math.exp(-((distance / 100) ** 2)) * Math.cos(distance / 19 - i * .22);
+        return x + "," + (y + energy * swell).toFixed(1);
+      });
+      path.setAttribute("d", "M" + points.join("L"));
+    });
+    animation = t < 1 ? requestAnimationFrame(tick) : null;
+  }
+  function tick(now) { paint(Math.max(0, now - start)); }
+  function draw() {
+    cancelAnimationFrame(animation);
+    width = svg.clientWidth;
+    height = svg.clientHeight;
+    if (!width || !height) { animation = null; return; }
+    const center = Math.round(width * .73);
+    const radius = Math.round(height * .128);
+    light.setAttribute("cx", center);
+    light.setAttribute("cy", height * .26);
+    light.setAttribute("r", radius);
+    const steps = Math.ceil(width / 7);
+    lines = ridges.map((_, i) => Array.from({ length: steps + 1 }, (__, j) => {
+      const x = Math.round(j * width / steps);
+      const u = x / width;
+      const swell = .052 * Math.sin(10 * u - i * .28) + .037 * Math.cos(17 * u + i * .14);
+      return [x, +(height * (.48 + .036 * i + swell)).toFixed(1)];
+    }));
+    sheen.setAttribute("d", [1.25, .64, .9, .46, .23].map((length, i) =>
+      "M" + (center - radius * length) + " " + (height * (.46 + i * .053)) + "h" + radius * length * 2
+    ).join(""));
+    paint(1450);
+  }
+  function ripple(event) {
+    if (reduced.matches || !width || document.hidden) return;
+    const now = performance.now();
+    if (animation && now - start < 180) return;
+    origin = event.clientX - svg.getBoundingClientRect().left;
+    start = now;
+    if (!animation) animation = requestAnimationFrame(tick);
+  }
+  svg.addEventListener("pointermove", ripple, { passive: true });
+  svg.addEventListener("pointerdown", ripple, { passive: true });
+  reduced.addEventListener("change", draw);
+  if ("ResizeObserver" in window) new ResizeObserver(draw).observe(svg);
+  else { draw(); window.addEventListener("resize", draw); }
+  return svg;
 }
 
 // Follow the reading position without rewriting a visitor's bookmarked URL.
@@ -16,25 +95,44 @@ const projectIndex = document.querySelector("[data-project-index]");
 if (projectIndex) {
   const links = [...projectIndex.querySelectorAll("a")];
   const projects = links.map(link => document.querySelector(link.hash));
+  const showProgress = matchMedia("(min-width: 801px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)");
+  let starts;
+  let end;
   let current = -1;
   let queued = false;
   function followProject() {
     queued = false;
-    const marker = innerHeight * .33;
-    const index = Math.max(0, projects.findLastIndex(project =>
-      project.getBoundingClientRect().top <= marker));
-    if (current === index) return;
-    links[current]?.removeAttribute("aria-current");
-    links[index].setAttribute("aria-current", "location");
-    current = index;
+    const marker = scrollY + innerHeight * .33;
+    const index = Math.max(0, starts.findLastIndex(top => top <= marker));
+    if (current !== index) {
+      links[current]?.removeAttribute("aria-current");
+      links[index].setAttribute("aria-current", "location");
+      current = index;
+    }
+    if (showProgress.matches) {
+      const length = (starts[index + 1] ?? end) - starts[index];
+      const progress = (marker - starts[index]) / length;
+      projectIndex.style.setProperty("--read", Math.min(1, Math.max(0, progress)));
+    }
   }
   function queueUpdate() {
     if (!queued) requestAnimationFrame(followProject);
     queued = true;
   }
+  // Recalculate only after layout changes. Scrolling just moves the marker.
+  function measureProjects() {
+    starts = projects.map(project => project.getBoundingClientRect().top + scrollY);
+    end = projects.at(-1).getBoundingClientRect().bottom + scrollY;
+    queueUpdate();
+  }
   addEventListener("scroll", queueUpdate, { passive: true });
-  addEventListener("resize", queueUpdate);
-  followProject();
+  addEventListener("resize", measureProjects);
+  addEventListener("pageshow", measureProjects);
+  showProgress.addEventListener("change", queueUpdate);
+  const layout = new ResizeObserver(measureProjects);
+  layout.observe(projectIndex);
+  projects.forEach(project => layout.observe(project));
+  measureProjects();
 }
 
 const album = document.querySelector("[data-album]");
@@ -42,28 +140,77 @@ if (album) {
   const photos = [...album.querySelectorAll("img")];
   const buttons = [...album.querySelectorAll("button")];
   const caption = album.querySelector("[aria-live]");
-  buttons.forEach((button, index) => button.addEventListener("click", () => {
-    photos.forEach((photo, i) => {
-      photo.hidden = i !== index;
-      buttons[i].setAttribute("aria-pressed", String(i === index));
+  let selected = 0;
+  let requested = 0;
+  async function showPrint(index) {
+    requested = index;
+    if (index === selected) return;
+    const next = photos[index];
+    next.loading = "eager";
+    // Keep the previous print in place as the next one loads, even on a fast run of keys.
+    try { await next.decode(); } catch { /* Retain the image's alt text on failure. */ }
+    if (index !== requested || index === selected) return;
+    album.classList.add("turned");
+    photos[selected].hidden = true;
+    buttons[selected].setAttribute("aria-pressed", "false");
+    next.hidden = false;
+    buttons[index].setAttribute("aria-pressed", "true");
+    caption.textContent = next.dataset.date;
+    selected = index;
+  }
+  buttons.forEach((button, index) => {
+    button.addEventListener("click", () => showPrint(index));
+    button.addEventListener("keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      let next;
+      if (event.key === "ArrowRight") next = (index + 1) % buttons.length;
+      else if (event.key === "ArrowLeft") next = (index + buttons.length - 1) % buttons.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = buttons.length - 1;
+      else return;
+      event.preventDefault();
+      buttons[next].focus();
+      showPrint(next);
     });
-    caption.textContent = photos[index].dataset.date;
-  }));
+  });
   album.querySelector('[role="group"]').hidden = false;
 }
 
-for (const sample of document.querySelectorAll("[data-tones], [data-card-sample]")) {
+const tones = document.querySelector("[data-tones]");
+if (tones) {
+  const print = tones.querySelector(".tone-print");
+  const range = print.querySelector("input");
+  const options = tones.querySelector(".tone-options");
+  const buttons = options.querySelectorAll("button");
+  const mono = print.querySelector("img").cloneNode();
+  mono.alt = "";
+  mono.className = "tone-mono";
+  range.before(mono);
+  function compare(preset = false) {
+    const value = range.valueAsNumber;
+    print.classList.toggle("tone-preset", preset);
+    print.style.setProperty("--mono", value + "%");
+    range.setAttribute("aria-valuetext", value === 0 ? "Color" : value === 100 ? "Black and white" :
+      value + "% black and white, " + (100 - value) + "% color");
+    buttons.forEach(button => button.setAttribute("aria-pressed", String(button.value === range.value)));
+  }
+  range.addEventListener("input", () => compare());
+  buttons.forEach(button => button.addEventListener("click", () => {
+    range.value = button.value;
+    compare(true);
+  }));
+  compare();
+  range.hidden = options.hidden = false;
+}
+
+for (const sample of document.querySelectorAll("[data-card-sample]")) {
   const button = sample.querySelector("button");
   button.hidden = false;
   button.addEventListener("click", () => {
     const changed = sample.classList.toggle("changed");
-    if (sample.hasAttribute("data-tones")) {
-      button.setAttribute("aria-pressed", String(changed));
-    } else {
-      sample.querySelector(".paper-sample > img").setAttribute("aria-hidden", String(changed));
-      sample.querySelector(".paper-back").setAttribute("aria-hidden", String(!changed));
-      button.textContent = changed ? "Show photo" : "Flip postcard";
-    }
+    sample.querySelector(".paper-sample > img").setAttribute("aria-hidden", String(changed));
+    sample.querySelector(".paper-back").setAttribute("aria-hidden", String(!changed));
+    button.textContent = changed ? "Show photo" : "Flip postcard";
   });
 }
 
@@ -145,6 +292,11 @@ function addSiteSearch(links, toggle, setMenu) {
   const input = dialog.querySelector("input");
   const results = dialog.querySelector("nav");
   const status = dialog.querySelector("[role=status]");
+  const projectMarks = new Map([
+    ["./work.html#pwc", "pwc-logo.svg"],
+    ["./work.html#jimoa", "jimoa-logo.svg"],
+    ["./work.html#musicmap", "musicmap-logo.png"],
+  ]);
   let find;
   let pending;
   let returnFocus;
@@ -161,10 +313,15 @@ function addSiteSearch(links, toggle, setMenu) {
       if (link.pathname === location.pathname && link.hash) link.search = location.search;
       const detail = document.createElement("small");
       detail.textContent = group;
-      if (photo) {
+      const mark = projectMarks.get(href);
+      if (photo || mark) {
         const image = new Image(45, 36);
         image.alt = "";
-        image.src = "./assets/photos/small/frame-" + photo + ".webp";
+        if (mark) {
+          image.className = "project-mark";
+          image.src = "./assets/projects/" + mark;
+        } else image.src = "./assets/photos/small/frame-" + photo + ".webp";
+        image.addEventListener("error", () => image.remove(), { once: true });
         link.append(image);
       }
       const label = document.createElement("span");

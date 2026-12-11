@@ -10,12 +10,8 @@
     <meta name="theme-color" content="#f8f8f5" />
     <title>Favorites · David Wong</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&family=DM+Mono:wght@300;400;500&family=Newsreader:ital,wght@0,400;1,500&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="./assets/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/newsreader-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./styles.css" />
     <script src="./site.js" defer></script>
     <script src="./song-picker.js" type="module"></script>
@@ -89,12 +85,16 @@
             </figcaption>
           </figure>
           <div class="liner">
+            <div class="sleeve-disc" aria-hidden="true"><i>dw</i></div>
             <h2 id="picker-heading">My <em>library</em></h2>
             <div data-song-picker hidden>
               <button class="shuffle-song" type="button" data-pick-song>Pick a song</button>
               <div class="song-result" data-song-result></div>
               <a class="music-card" data-music-card href="./archive.html?postcard=frame-49#postcard" hidden>Make a concert postcard</a>
               <p class="draw-status" role="status" data-picker-status></p>
+              <div class="recent-songs" data-recent-songs role="group" aria-label="Recent picks" hidden>
+                <span>Recent picks</span>
+              </div>
             </div>
             <noscript><a href="#songs">See my favorite songs</a></noscript>
           </div>

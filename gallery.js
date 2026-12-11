@@ -1,5 +1,6 @@
 import { places } from "./photo-stories.js";
 import { covers } from "./atlas-covers.js";
+import { photoColors } from "./photo-colors.js";
 
 const photoFigures = [...document.querySelectorAll("[data-photo-year]")];
 const galleryItems = [...document.querySelectorAll("[data-gallery-item]")];
@@ -9,12 +10,56 @@ const gallery = document.querySelector("[data-gallery]");
 const toolbar = document.querySelector("[data-gallery-toolbar]");
 const openFilters = document.querySelector("[data-open-filters]");
 const filterPanel = document.getElementById("photo-tools");
+const palette = document.querySelector("[data-palette]");
 const shortcuts = document.querySelector("[data-gallery-shortcuts]");
 const jumpFilters = shortcuts.querySelector("[data-jump-filters]");
 const quickCount = shortcuts.querySelector("[data-quick-count]");
 let returnPhoto;
 const randomFrame = document.querySelector("[data-random-frame]");
 const layouts = document.querySelectorAll("[data-layout]");
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const easeOut = getComputedStyle(gallery).getPropertyValue("--ease-out").trim() || "ease-out";
+const layoutMoves = new Set();
+
+// Follow only prints in the viewport. The window changes shape as the layout
+// changes, while the photograph inside it keeps its original proportions.
+function visiblePrints() {
+  const rects = new Map();
+  for (const item of visibleItems) {
+    const rect = item.querySelector("img").getBoundingClientRect();
+    if (rect.top > innerHeight) break;
+    if (rect.bottom > 0 && rect.width) rects.set(item, rect);
+  }
+  return rects;
+}
+function settleLayout() {
+  for (const move of layoutMoves) move.cancel();
+  layoutMoves.clear();
+}
+function changeLayout(button) {
+  if (button.getAttribute("aria-pressed") === "true") return;
+  const animate = !motion.matches && gallery.animate;
+  const changesIndex = gallery.classList.contains("as-index") || button.dataset.layout === "index";
+  const before = animate ? visiblePrints() : null;
+  settleLayout();
+  gallery.classList.toggle("as-index", button.dataset.layout === "index");
+  gallery.classList.toggle("as-sheet", button.dataset.layout === "sheet");
+  layouts.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+  if (!before) return;
+  const after = visiblePrints();
+  for (const [item, to] of after) {
+    const from = !changesIndex && before.get(item);
+    const dx = from ? from.left - to.left + (from.width - to.width) / 2 : 0;
+    const dy = from ? from.top - to.top + (from.height - to.height) / 2 : 12;
+    const scale = from ? Math.min(from.width / to.width, from.height / to.height) : .96;
+    const first = { transform: "translate(" + dx + "px," + dy + "px) scale(" + scale + ")", opacity: from ? .8 : 0 };
+    const move = item.animate([first, { transform: "none", opacity: 1 }],
+      { duration: from ? 380 : 270, delay: from ? 0 : 65, easing: easeOut, fill: "backwards" });
+    layoutMoves.add(move);
+    move.onfinish = () => layoutMoves.delete(move);
+  }
+}
+motion.addEventListener("change", settleLayout);
 openFilters?.addEventListener("click", () => {
   filterPanel.hidden = !filterPanel.hidden;
   openFilters.setAttribute("aria-expanded", String(!filterPanel.hidden));
@@ -26,14 +71,11 @@ openFilters?.addEventListener("click", () => {
     target.focus({ preventScroll: true });
   }
 });
-layouts.forEach(button => button.addEventListener("click", () => {
-  gallery.classList.toggle("as-index", button.dataset.layout === "index");
-  gallery.classList.toggle("as-sheet", button.dataset.layout === "sheet");
-  layouts.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
-}));
+layouts.forEach(button => button.addEventListener("click", () => changeLayout(button)));
 const lightbox = document.querySelector("[data-lightbox]");
 let visibleItems = galleryItems;
 let activeYear = "all";
+let activeColor = "";
 const subjectFilter = document.querySelector("[data-subject-filter]");
 const emptyGallery = document.querySelector("[data-gallery-empty]");
 const resetGalleryButtons = document.querySelectorAll("[data-gallery-reset]");
@@ -45,6 +87,27 @@ const saveNote = document.querySelector("[data-save-note]");
 const savedKey = "david-wong:photo-favorites:v1";
 const photoSearch = document.querySelector("[data-photo-search]");
 const validPhotoIds = new Set(photoFigures.map((figure) => figure.id));
+const familyById = new Map();
+for (const [family, colors] of Object.entries(photoColors)) {
+  const choice = document.createElement("button");
+  choice.type = "button";
+  choice.dataset.color = family;
+  choice.setAttribute("aria-pressed", "false");
+  const band = document.createElement("span");
+  band.setAttribute("aria-hidden", "true");
+  for (const [id, color] of colors) {
+    familyById.set("frame-" + id, family);
+    const swatch = document.createElement("i");
+    swatch.style.backgroundColor = color;
+    band.append(swatch);
+  }
+  choice.append(band, family);
+  choice.addEventListener("click", () => {
+    activeColor = activeColor === family ? "" : family;
+    filterPhotos(activeYear);
+  });
+  palette.append(choice);
+}
 let savedPhotos = new Set();
 let savedOnly = false;
 try {
@@ -78,18 +141,21 @@ const searchable = photoFigures.map(figure => {
     figure.querySelector("time").textContent,
     figure.dataset.photoSubject,
     figure.dataset.photoYear,
+    familyById.get(figure.id),
     place?.name,
     place?.region,
   ].join(" "));
 });
 
 const filterPhotos = (year) => {
+  settleLayout();
   activeYear = year;
   const subject = subjectFilter?.value || "all";
   const terms = fold(photoSearch.value).split(/\s+/).filter(Boolean);
   photoFigures.forEach((figure, index) => {
     figure.hidden =
       (year !== "all" && figure.dataset.photoYear !== year) ||
+      (activeColor && familyById.get(figure.id) !== activeColor) ||
       (subject === "selected"
         ? !figure.hasAttribute("data-photo-selected")
         : subject !== "all" && figure.dataset.photoSubject !== subject) ||
@@ -99,18 +165,23 @@ const filterPhotos = (year) => {
   filters.forEach((button) =>
     button.setAttribute("aria-pressed", String(button.dataset.filter === year)),
   );
+  for (const choice of palette.children) {
+    choice.setAttribute("aria-pressed", String(choice.dataset.color === activeColor));
+  }
   visibleItems = galleryItems.filter((item) => !item.closest("figure").hidden);
   if (randomFrame) randomFrame.disabled = !visibleItems.length;
   if (openFilters) {
     const total = Number(year !== "all") + Number(subject !== "all") + Number(terms.length > 0);
     openFilters.textContent = total ? `Filters (${total})` : "Filters";
-    jumpFilters.textContent = openFilters.textContent;
+    const applied = total + Number(!!activeColor) + Number(savedOnly);
+    jumpFilters.textContent = applied ? `Filters (${applied})` : "Filters";
   }
   quickCount.textContent = visibleItems.length + (visibleItems.length === 1 ? " photo" : " photos");
   if (galleryCount)
     galleryCount.textContent = `${visibleItems.length} ${visibleItems.length === 1 ? "photograph" : "photographs"}`;
   if (emptyGallery) emptyGallery.hidden = visibleItems.length !== 0;
   const criteria = [
+    activeColor,
     year !== "all" && year,
     subject !== "all" && subjectFilter.selectedOptions[0].textContent,
     savedOnly && "Saved photos",
@@ -157,11 +228,15 @@ savedFilter?.addEventListener("click", () => {
   filterPhotos(activeYear);
 });
 updateSavedControls();
-resetGalleryButtons.forEach((button) => button.addEventListener("click", () => {
+function clearGallery() {
   savedOnly = false;
+  activeColor = "";
   if (subjectFilter) subjectFilter.value = "all";
   if (photoSearch) photoSearch.value = "";
   filterPhotos("all");
+}
+resetGalleryButtons.forEach((button) => button.addEventListener("click", () => {
+  clearGallery();
   (filterPanel.hidden ? openFilters : filters[0])?.focus();
 }));
 filters.forEach((button) =>
@@ -205,12 +280,7 @@ const revealLinkedPhoto = () => {
     (figure) => `#${figure.id}` === location.hash,
   );
   if (!target) return;
-  if (target.hidden) {
-    savedOnly = false;
-    if (subjectFilter) subjectFilter.value = "all";
-    if (photoSearch) photoSearch.value = "";
-    filterPhotos("all");
-  }
+  if (target.hidden) clearGallery();
   target.scrollIntoView({ block: "start", behavior: "instant" });
   const link = target.querySelector("[data-gallery-item]");
   if (!lightbox.open) link.click();
@@ -227,7 +297,6 @@ const featuredItems = slides.map(slide =>
 const play = exhibition.querySelector("[data-slideshow]");
 const featureCaption = exhibition.querySelector("[data-feature-caption]");
 const featureError = exhibition.querySelector(".feature-error");
-const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const number = value => String(value).padStart(2, "0");
 const wrap = (index, length) => (index + length) % length;
 let selection = 0;
@@ -418,6 +487,19 @@ if (galleryItems.length && lightbox) {
   const zoom = lightbox.querySelector("[data-zoom]");
   const save = lightbox.querySelector("[data-viewer-save]");
   const setLabel = lightbox.querySelector("[data-lightbox-set]");
+  let reveal, proof, loadTimer;
+  function finishReveal() {
+    reveal?.cancel();
+    reveal = undefined;
+    if (proof) {
+      proof.onerror = null;
+      proof.remove();
+    }
+    proof = undefined;
+  }
+  motion.addEventListener("change", () => {
+    if (reveal) finishReveal();
+  });
   let viewing = [];
   let offsetX = 0, offsetY = 0;
   let magnified = false;
@@ -442,6 +524,7 @@ if (galleryItems.length && lightbox) {
     offsetX = offsetY = 0;
     image.style.transform = "";
     if (!enabled) return;
+    finishReveal();
     const rect = viewport.getBoundingClientRect();
     shift(event ? (rect.left + rect.width / 2 - event.clientX) * 1.5 : 0,
           event ? (rect.top + rect.height / 2 - event.clientY) * 1.5 : 0);
@@ -476,6 +559,7 @@ if (galleryItems.length && lightbox) {
   let photoUrl = "";
   let opener;
   const render = (index) => {
+    const direction = lightbox.open ? Math.sign(index - activeIndex) : 0;
     activeIndex = wrap(index, viewing.length);
     const item = viewing[activeIndex];
     updateViewerSave();
@@ -484,31 +568,63 @@ if (galleryItems.length && lightbox) {
     previous.disabled = next.disabled = viewing.length < 2;
     const source = item.querySelector("img");
     const figureCaption = item.closest("figure").querySelector("figcaption");
-    // Keep the previous photograph hidden until the current request is decoded.
-    // The request counter also prevents a slow earlier image from revealing itself.
+    const frame = item.closest("figure").id.slice("frame-".length);
+    // Reuse only the matching, already loaded thumbnail as the print develops.
+    // A late response must never replace a newer frame or its caption.
     const request = ++imageRequest;
+    clearTimeout(loadTimer);
+    finishReveal();
     imageFrame.setAttribute("aria-busy", "true");
     image.style.visibility = "hidden";
-    loadStatus.textContent = "Loading photograph…";
+    loadStatus.textContent = "";
+    function showProof(url) {
+      proof = new Image();
+      proof.alt = "";
+      proof.className = "print-proof";
+      proof.onerror = () => {
+        if (request !== imageRequest) return;
+        const fullReady = !zoom.disabled;
+        finishReveal();
+        if (fullReady) return;
+        if (retryImage.hidden) loadStatus.textContent = "Loading photograph…";
+        else loadStatus.textContent = "This photograph could not load. Try again or choose another.";
+      };
+      proof.src = url;
+      image.before(proof);
+    }
+    if (source.complete && source.naturalWidth && source.currentSrc && source.currentSrc !== item.href) {
+      showProof(source.currentSrc);
+    } else {
+      loadTimer = setTimeout(() => { loadStatus.textContent = "Loading photograph…"; }, 240);
+    }
     retryImage.hidden = true;
     image.onload = async () => {
       try { await image.decode(); } catch { /* A loaded image can still be shown. */ }
       if (request !== imageRequest || !image.naturalWidth) return;
+      clearTimeout(loadTimer);
       image.style.visibility = "visible";
+      if (!motion.matches && image.animate) {
+        reveal = image.animate([
+          { opacity: 0, translate: (proof ? 0 : direction * 14) + "px 0" },
+          { opacity: 1, translate: "0 0" },
+        ], { duration: 260, easing: easeOut });
+        reveal.onfinish = event => { if (event.target === reveal) finishReveal(); };
+      } else finishReveal();
       zoom.disabled = false;
       imageFrame.setAttribute("aria-busy", "false");
       loadStatus.textContent = "";
     };
     image.onerror = () => {
       if (request !== imageRequest) return;
+      clearTimeout(loadTimer);
+      if (!proof) showProof("./assets/photos/small/frame-" + frame + ".webp");
       imageFrame.setAttribute("aria-busy", "false");
-      loadStatus.textContent = "This photograph could not load. Try again or choose another.";
+      loadStatus.textContent = "Full resolution unavailable.";
       retryImage.hidden = false;
     };
     image.src = item.href;
     image.alt = source.alt;
     caption.textContent = `${source.alt} · ${figureCaption.querySelector("span").textContent} · ${figureCaption.querySelector("time").textContent}`;
-    const frame = item.closest("figure").id.slice("frame-".length);
     const place = placeByFrame.get(frame);
     if (place) {
       const map = document.createElement("a");
@@ -582,6 +698,7 @@ if (galleryItems.length && lightbox) {
   });
   retryImage.addEventListener("click", () => {
     image.removeAttribute("src");
+    close.focus({ preventScroll: true });
     render(activeIndex);
   });
   previous.addEventListener("click", () => render(activeIndex - 1));
@@ -591,6 +708,8 @@ if (galleryItems.length && lightbox) {
   });
   lightbox.addEventListener("close", () => {
     imageRequest++;
+    clearTimeout(loadTimer);
+    finishReveal();
     image.onload = null;
     image.onerror = null;
     document.body.classList.remove("lightbox-open");

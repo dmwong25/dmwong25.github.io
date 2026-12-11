@@ -14,12 +14,8 @@
     <meta name="theme-color" content="#f8f8f5" />
     <title>Photography · David Wong</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&family=DM+Mono:wght@300;400;500&family=Newsreader:ital,wght@0,400;1,500&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="./assets/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/newsreader-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./styles.css" />
     <script src="./site.js" defer></script>
     <script src="./gallery.js" type="module"></script>
@@ -128,6 +124,10 @@
               <button type="button" data-saved-filter aria-pressed="false">Saved <span data-saved-count>0</span></button>
               <button type="button" data-open-filters aria-expanded="false" aria-controls="photo-tools">Filters</button>
             </div>
+          </div>
+          <div class="palette-row">
+            <span>Browse by color</span>
+            <div class="photo-palette" data-palette role="group" aria-label="Filter photographs by color"></div>
           </div>
           <div id="photo-tools" hidden>
             <label>Search<input type="search" data-photo-search placeholder="Place, subject or year" autocomplete="off" /></label>
@@ -1359,6 +1359,7 @@
                 <label><input type="radio" name="paper" value="cream" checked /> Cream</label>
                 <label><input type="radio" name="paper" value="blue" /> Blue</label>
                 <label><input type="radio" name="paper" value="sage" /> Sage</label>
+                <label><input type="radio" name="paper" value="match" /> Match photo</label>
               </div>
             </fieldset>
             <label for="postcard-recipient">To <span>(optional)</span></label>

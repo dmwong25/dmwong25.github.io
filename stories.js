@@ -1,6 +1,7 @@
 import { stories, places, visitedRegions, findFrame, postcardLink, trackLink, closestStories, regionsOf, coverage } from "./photo-stories.js";
 import { createMap } from "./world.js";
 import { coverFor } from "./atlas-covers.js";
+import { photoColors } from "./photo-colors.js";
 
 const $ = query => document.querySelector(query);
 const number = n => String(n).padStart(2, "0");
@@ -8,6 +9,8 @@ const reader = $("[data-reader]");
 const atlas = $("[data-atlas]");
 const shelf = $(".story-shelf");
 const art = $("[data-print]");
+const inks = new Map(Object.values(photoColors).flat());
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
 let current;
 let place;
 let mapMode;
@@ -31,9 +34,6 @@ function updateImage(link, photo) {
   image.src = smallPhoto(photo);
   if (link === art) {
     image.srcset = smallPhoto(photo) + " 640w, ./assets/photos/frame-" + photo.id + ".webp " + photo.width + "w";
-  }
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    image.animate([{ opacity: .48 }, { opacity: 1 }], { duration: 330, easing: "ease-out" });
   }
 }
 
@@ -369,7 +369,20 @@ for (const [i, story] of stories.entries()) {
 function showStory() {
   const { photo, story } = current;
   const i = story.frames.indexOf(photo);
+  const prev = art.querySelector("img").dataset.id;
+  reader.style.setProperty("--print-ink", inks.get(photo.id) || "var(--accent)");
+  reader.style.setProperty("--story-read", (i + 1) / story.frames.length);
   updateImage(art, photo);
+  if (prev && prev !== photo.id && !motion.matches && art.animate) {
+    const previous = story.frames.findIndex(frame => frame.id === prev);
+    const offset = previous < 0 ? 0 : Math.sign(i - previous) * 16;
+    const image = art.querySelector("img");
+    const copy = $(".story-copy");
+    for (const element of [image, copy]) element.getAnimations().forEach(animation => animation.cancel());
+    const timing = { duration: 380, easing: "cubic-bezier(.2,.72,.24,1)" };
+    image.animate([{ opacity: .38, translate: offset + "px 0" }, { opacity: 1, translate: "0 0" }], timing);
+    copy.animate([{ opacity: .52, translate: "0 7px" }, { opacity: 1, translate: "0 0" }], timing);
+  }
   $("[data-count]").textContent = number(i+1) + " / " + number(story.frames.length);
   $("[data-period]").textContent = story.period;
   $("[data-period]").hidden = story.period === photo.date || i > 0;
@@ -523,18 +536,36 @@ reader.addEventListener("keydown", event => {
 
 let start;
 let swiped = false;
+const releasePrint = () => {
+  start = null;
+  art.classList.remove("in-hand");
+  art.style.removeProperty("--offset");
+};
 art.addEventListener("pointerdown", event => {
   if (!event.isPrimary || event.button !== 0) return;
   swiped = false;
   start = [event.clientX, event.clientY];
   art.setPointerCapture(event.pointerId);
 });
-art.addEventListener("pointercancel", () => { start = null; });
+art.addEventListener("pointermove", event => {
+  if (!start || !event.isPrimary || motion.matches) return;
+  const dx = event.clientX - start[0];
+  if (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(event.clientY - start[1])) return;
+  art.classList.add("in-hand");
+  art.style.setProperty("--offset", 26 * Math.tanh(dx / 110) + "px");
+});
+art.addEventListener("pointercancel", releasePrint);
+art.addEventListener("lostpointercapture", releasePrint);
+motion.addEventListener("change", () => {
+  releasePrint();
+  art.querySelector("img").getAnimations?.().forEach(animation => animation.cancel());
+  $(".story-copy").getAnimations?.().forEach(animation => animation.cancel());
+});
 art.addEventListener("pointerup", event => {
   if (!event.isPrimary || !start) return;
   const dx = event.clientX - start[0];
   const dy = event.clientY - start[1];
-  start = null;
+  releasePrint();
   swiped = Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3;
   if (swiped) step(dx < 0 ? 1 : -1);
 });

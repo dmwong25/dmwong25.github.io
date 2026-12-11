@@ -10,12 +10,8 @@
     <meta name="theme-color" content="#f8f8f5" />
     <title>Notes · David Wong</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&family=DM+Mono:wght@300;400;500&family=Newsreader:ital,wght@0,400;1,500&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="./assets/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/newsreader-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./styles.css" />
     <script src="./site.js" defer></script>
     <link rel="canonical" href="https://dmwong25.github.io/notes.html" />
@@ -73,10 +69,17 @@
         </div>
         <article class="journal-spread" id="learning-on-film">
           <figure data-tones>
-            <img src="./assets/photos/frame-09.webp" srcset="./assets/photos/small/frame-09.webp 640w, ./assets/photos/frame-09.webp 1800w" sizes="(max-width: 800px) 90vw, 54vw" width="1800" height="1200" fetchpriority="high" alt="Long-exposure figures standing along a moonlit shoreline" />
+            <div class="tone-print">
+              <img src="./assets/photos/frame-09.webp" srcset="./assets/photos/small/frame-09.webp 640w, ./assets/photos/frame-09.webp 1800w" sizes="(max-width: 800px) 90vw, 54vw" width="1800" height="1200" fetchpriority="high" alt="Long-exposure figures standing along a moonlit shoreline" />
+              <input type="range" min="0" max="100" value="50" aria-label="Compare color and black and white" hidden />
+              <span class="tone-handle" aria-hidden="true"></span>
+            </div>
             <figcaption>
               <a href="./archive.html#frame-09">Frame 38 · August 2024</a>
-              <button type="button" aria-label="Black &amp; white preview" aria-pressed="false" hidden>Black &amp; white</button>
+              <div class="tone-options" role="group" aria-label="Full photograph" hidden>
+                <button type="button" aria-pressed="false" value="0">Color</button>
+                <button type="button" aria-pressed="false" value="100">Black &amp; white</button>
+              </div>
             </figcaption>
           </figure>
           <div>

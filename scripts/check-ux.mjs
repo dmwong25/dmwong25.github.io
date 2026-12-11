@@ -3,6 +3,7 @@ import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { createPreviewServer } from "../server.mjs";
+import { photoColors } from "../photo-colors.js";
 
 async function checkNavigation(page) {
   const menu = page.locator(".menu-toggle");
@@ -181,6 +182,107 @@ async function checkReel(page, returnToStart) {
   await page.waitForFunction(href => document.querySelector("[data-caption]").getAttribute("href") === href, selected);
 }
 
+async function checkCoverGesture(page) {
+  await page.goto("/");
+  const toggle = page.getByRole("button", { name: "Hide title" });
+  await toggle.press("Enter");
+  assert.equal(await page.locator("#cover-signature").evaluate(title => title.inert), true);
+  await page.keyboard.press("Escape");
+  assert.ok(await toggle.evaluate(button => button === document.activeElement));
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+  const { width, height } = page.viewportSize();
+  const drag = async () => {
+    await page.mouse.move(.8 * width, .56 * height);
+    await page.mouse.down();
+    await page.mouse.move(.28 * width, .56 * height, { steps: 5 });
+  };
+  const reduced = await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  await drag();
+  assert.equal(await page.locator('[data-preview="24"]').count(), reduced ? 0 : 1);
+  assert.equal(await page.locator("[data-caption]").getAttribute("href"), "./archive.html#frame-66");
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await page.locator("[data-preview]").waitFor({ state: "detached" });
+  assert.equal(await page.locator(".exposure-art").getAttribute("data-frame"), "66");
+  const frame = "**/assets/photos/frame-24.webp";
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route(frame, async route => { await pending; await route.continue(); });
+  try {
+    await Promise.all([
+      page.waitForRequest(frame),
+      page.goto("/?cover=24", { waitUntil: "domcontentloaded" }),
+    ]);
+    await drag();
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+  } finally {
+    release();
+    await page.unroute(frame);
+  }
+  await page.locator('.exposure-art[data-frame="24"]').waitFor();
+  assert.equal(await page.locator("[data-caption]").innerText(), "Mountain lake");
+  assert.equal(new URL(page.url()).searchParams.get("cover"), "24");
+}
+
+async function checkInterests(page) {
+  await page.goto("/");
+  const explore = page.locator(".explore");
+  assert.ok(await explore.isVisible());
+  await explore.click();
+  await page.waitForFunction(() => {
+    const rect = document.querySelector("#work-heading").getBoundingClientRect();
+    return rect.top >= document.querySelector(".masthead").getBoundingClientRect().bottom && rect.bottom < innerHeight;
+  });
+  await page.locator("#music-tab").press("ArrowRight");
+  await page.locator("#photography .interest-print").waitFor();
+  assert.equal(await page.locator("#photography-tab").getAttribute("aria-selected"), "true");
+  await page.locator("#photography-tab").press("End");
+  await page.locator("[data-play]").click();
+  await page.locator("#golf[open]").waitFor();
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.activeElement?.id === "play-golf");
+  await page.reload();
+  await page.locator("#golf-course .interest-print").waitFor();
+  await page.goto("/index.html#listening");
+  await page.locator("#listening").waitFor();
+  await page.goto("/index.html#play-golf");
+  await page.locator("[data-play]").waitFor();
+  await page.waitForFunction(() => document.activeElement?.id === "play-golf");
+  assert.equal(await page.locator(".interest:visible").count(), 1);
+}
+
+async function checkPrints(page) {
+  await page.goto("/notes.html");
+  const slider = page.locator("[data-tones] input");
+  assert.equal(await slider.inputValue(), "50");
+  await slider.press("Home");
+  assert.equal(await slider.inputValue(), "0");
+  assert.equal(await page.locator(".tone-options [value='0']").getAttribute("aria-pressed"), "true");
+  await slider.press("End");
+  assert.equal(await slider.inputValue(), "100");
+  await page.locator(".tone-options [value='0']").click();
+  assert.equal(await slider.inputValue(), "0");
+  const rect = await slider.boundingBox();
+  await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  assert.ok(Math.abs(Number(await slider.inputValue()) - 50) <= 1);
+  await page.goto("/about.html");
+  const prints = page.locator("[data-album]");
+  await prints.locator("button").first().press("End");
+  await prints.locator("button").last().press("ArrowLeft");
+  await prints.locator("img[data-date='September 2025']:not([hidden])").waitFor();
+  assert.equal(await prints.locator("[aria-live]").textContent(), "September 2025");
+  assert.equal(await prints.locator("button[aria-pressed=true]").count(), 1);
+  await page.goto("/work.html");
+  const index = page.locator("#project-index");
+  await index.locator("a[href='#jimoa']").press("Enter");
+  await page.waitForFunction(() => document.activeElement?.id === "jimoa");
+  if (page.viewportSize().width < 600) {
+    await page.locator("#jimoa a[href='#project-index']").click();
+    await page.waitForFunction(() => document.activeElement?.id === "project-index");
+  }
+}
+
 async function checkProofsWithoutScript(browser, baseURL) {
   const page = await browser.newPage({
     baseURL, javaScriptEnabled: false, reducedMotion: "reduce", viewport: { width: 320, height: 740 },
@@ -196,12 +298,73 @@ async function checkProofsWithoutScript(browser, baseURL) {
     await page.waitForURL(destination.href);
     await page.goto("/work.html#jimoa");
     await page.locator("#jimoa .app-poster img").waitFor();
+    await page.goto("/notes.html");
+    await page.locator("[data-tones] img").waitFor();
+    assert.ok(await page.locator("[data-tones] input").isHidden());
     await page.goto("/stories.html");
     await page.locator("[data-print] img").waitFor();
     assert.equal(await page.locator("[data-print]").getAttribute("href"), "./archive.html#frame-55");
   } finally {
     await page.close();
   }
+}
+
+async function checkPalette(page) {
+  await page.goto("/archive.html#photo-archive");
+  const visible = page.locator("[data-photo-year]:visible");
+  const original = await visible.evaluateAll(items => items.map(item => item.id));
+  const ribbon = page.getByRole("group", { name: "Filter photographs by color" });
+  assert.equal(await ribbon.getByRole("button").count(), Object.keys(photoColors).length);
+  for (const [family, colors] of Object.entries(photoColors)) {
+    const choice = ribbon.getByRole("button", { name: family, exact: true });
+    const box = await choice.boundingBox();
+    assert.ok(box.width >= 44 && box.height >= 44 && box.x + box.width <= page.viewportSize().width);
+    await choice.press("Space");
+    assert.equal(await choice.getAttribute("aria-pressed"), "true");
+    const ids = colors.map(([id]) => "frame-" + id);
+    assert.deepEqual(await visible.evaluateAll(items => items.map(item => item.id)), original.filter(id => ids.includes(id)));
+  }
+  await page.locator("[data-layout=sheet]").click();
+  await visible.first().locator("[data-gallery-item]").click();
+  await page.locator("[data-lightbox-next]").click();
+  assert.ok((await page.locator("[data-lightbox-caption]").innerText()).includes(await visible.nth(1).locator("img").getAttribute("alt")));
+  await page.keyboard.press("Escape");
+  await page.locator("[data-layout=index]").click();
+  await page.locator("[data-layout=grid]").click();
+  await page.locator("[data-open-filters]").click();
+  await page.getByRole("searchbox").fill("no-such-frame");
+  assert.ok(await page.locator("[data-gallery-empty]").isVisible());
+  await page.locator("[data-clear-filters]").click();
+  assert.equal(await ribbon.locator('[aria-pressed="true"]').count(), 0);
+  assert.equal(await visible.count(), original.length);
+  await page.locator("[data-open-filters]").click();
+  assert.ok(await page.locator("#photo-tools").isHidden());
+  await ribbon.getByRole("button").first().click();
+  await ribbon.getByRole("button").first().click();
+  assert.equal(await visible.count(), original.length);
+}
+
+async function checkPrintRecovery(page) {
+  await page.goto("/archive.html#photo-archive");
+  await page.locator("#frame-53 [data-gallery-item]").click();
+  const full = page.locator("[data-lightbox-image]");
+  await full.waitFor();
+  await page.route("**/assets/photos/frame-54.webp", route => route.abort(), { times: 1 });
+  await page.keyboard.press("ArrowRight");
+  const retry = page.locator("[data-photo-retry]");
+  await retry.waitFor();
+  await page.waitForFunction(() => !!document.querySelector(".print-proof")?.naturalWidth);
+  assert.match(await page.locator(".print-proof").getAttribute("src"), /small\/frame-54\.webp$/);
+  assert.match(await page.locator("[data-lightbox-caption]").innerText(), /Frame 02/);
+  assert.ok(await page.locator("[data-zoom]").isDisabled());
+  await retry.press("Enter");
+  await full.waitFor();
+  assert.match(await full.getAttribute("src"), /photos\/frame-54\.webp$/);
+  await page.locator(".print-proof").waitFor({ state: "detached" });
+  await page.locator("[data-zoom]").click();
+  assert.equal(await page.locator("[data-zoom]").getAttribute("aria-pressed"), "true");
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.activeElement?.closest("figure")?.id === "frame-53");
 }
 
 async function checkSavedFilter(page) {
@@ -299,6 +462,21 @@ async function checkListeningRetry(page) {
   await page.waitForFunction((previous) =>
     document.querySelector("[data-song-result] h3 a")?.href !== previous, first);
   assert.match(await song.getAttribute("href"), /^https:\/\/open\.spotify\.com\/track\//);
+  const second = await song.getAttribute("href");
+  const recent = page.locator("[data-recent-songs] button");
+  assert.equal(await recent.count(), 2);
+  await recent.last().press("Enter");
+  assert.equal(await song.getAttribute("href"), first);
+  assert.equal(await recent.last().getAttribute("aria-pressed"), "true");
+  assert.ok(await recent.last().evaluate(button => document.activeElement === button));
+  const card = new URL(await page.locator("[data-music-card]").evaluate(link => link.href));
+  assert.equal(card.searchParams.get("song"), first.split("/").at(-1));
+  await picker.click();
+  assert.ok(![first, second].includes(await song.getAttribute("href")),
+    "Revisiting a pick must not consume or reset the shuffle");
+  for (let i = 0; i < 3; i++) await picker.click();
+  assert.equal(await recent.count(), 4);
+  assert.equal(await recent.first().getAttribute("aria-pressed"), "true");
 }
 
 async function checkPostcard(page) {
@@ -307,6 +485,9 @@ async function checkPostcard(page) {
   const songLink = page.locator("#pairing [data-song-result] h3 a");
   await songLink.waitFor();
   const songId = new URL(await songLink.getAttribute("href")).pathname.split("/").pop();
+  await page.locator("#pairing [data-pick-song]").click();
+  await page.locator("#pairing [data-recent-songs] button").last().click();
+  assert.ok((await songLink.getAttribute("href")).endsWith(songId));
   const frameId = await page.locator("[data-caption]").evaluate(link => link.hash.slice(1));
   await page.locator("[data-send-frame]").click();
   await page.waitForURL(/archive\.html/);
@@ -320,6 +501,21 @@ async function checkPostcard(page) {
   await song.selectOption("5mtTAScDytxMMqZj14NmlN");
   await page.locator("#postcard-recipient").fill("Private Recipient");
   await page.locator("#postcard-note").fill("Private Message");
+  for (const side of ["front", "back", "front", "back"]) {
+    await page.locator('[data-postcard-side="' + side + '"]').press("Enter");
+    assert.equal(await page.locator("[data-postcard-side][aria-pressed=true]").getAttribute("data-postcard-side"), side);
+  }
+  await page.locator(".turning-side").waitFor({ state: "detached" });
+  assert.match(await page.locator("[data-postcard-preview]").getAttribute("aria-label"), /Message side.*Private Message/);
+  await page.locator('[name="paper"][value="match"]').check();
+  const paperColor = () => page.locator("[data-postcard-preview]").evaluate(canvas =>
+    Array.from(canvas.getContext("2d").getImageData(5, 5, 1, 1).data));
+  const blue = await paperColor();
+  await print.selectOption("frame-42");
+  const warm = await paperColor();
+  assert.ok(blue[2] > blue[0] && warm[0] > warm[2]);
+  await print.selectOption("frame-56");
+  await page.waitForFunction(() => document.querySelector('[data-postcard-form] [type=submit]').getAttribute("aria-disabled") === "false");
   await page.locator('[name="paper"][value="sage"]').check();
   await page.getByRole("button", { name: "Prepare downloads" }).click();
   for (const side of ["front", "back"]) {
@@ -428,9 +624,6 @@ async function checkAtlasNavigation(page) {
 }
 
 async function checkStoriesAndMap(page) {
-  const errors = [];
-  const onError = error => errors.push(error.message);
-  page.on("pageerror", onError);
   const $ = selector => page.locator(selector);
   await page.goto("/stories.html#stories/unknown");
   assert.equal(await $("[data-print]").getAttribute("href"), "./archive.html#frame-55");
@@ -438,6 +631,9 @@ async function checkStoriesAndMap(page) {
   assert.equal(await $(".story-shelf a").count(), 5);
   await $("[data-print]").press("ArrowRight");
   assert.equal(await $("[data-print]").getAttribute("href"), "./archive.html#frame-28");
+  const tones = new Map(Object.values(photoColors).flat());
+  assert.equal(await $("[data-reader]").evaluate(el => el.style.getPropertyValue("--print-ink")), tones.get("28"));
+  assert.equal(await $("[data-reader]").evaluate(el => el.style.getPropertyValue("--story-read")), "0.4");
   const art = await $("[data-print]").boundingBox();
   const y = art.y + art.height / 2;
   await page.mouse.move(art.x + art.width * .75, y);
@@ -608,8 +804,6 @@ async function checkStoriesAndMap(page) {
   assert.equal(await locate.getAttribute("href"), "./stories.html#map/fairbanks/01");
   await $("[data-lightbox-next]").click();
   assert.equal(await $("[data-lightbox-caption] a").count(), 0);
-  page.off("pageerror", onError);
-  assert.deepEqual(errors, []);
 }
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -632,18 +826,26 @@ try {
     });
     page.setDefaultTimeout(10000);
     await page.route(/^https:\/\//, (route) => route.abort());
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
     await checkNavigation(page);
     if (width === 390) await checkMapToolbars(page);
     await checkPhotosEntry(page);
     await checkReel(page, width === 320);
+    await checkCoverGesture(page);
+    await checkInterests(page);
+    await checkPrints(page);
+    await checkPalette(page);
+    if (width !== 320) await checkPrintRecovery(page);
     await checkSavedFilter(page);
     await checkPhotoShortcuts(page);
     await checkListeningRetry(page);
     await checkPostcard(page);
     await checkAtlasNavigation(page);
     await checkStoriesAndMap(page);
+    assert.deepEqual(pageErrors, []);
     await page.close();
-    console.log(`Verified menus, search, covers, gallery, Back focus, saved filters, song retry, postcards, stories and map at ${width}px.`);
+    console.log(`Verified menus, search, gestures, interest tabs, Work, Notes, album, color filters, viewer, saved photos, recent songs, postcards, stories and map at ${width}px.`);
   }
 } finally {
   await browser?.close();
