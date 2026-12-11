@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { findFrame, places } from "../photo-stories.js";
 import { createSearch } from "../site-search.js";
+import { photoColors } from "../photo-colors.js";
 
 // Check cross-page links and assets before a static GitHub Pages deployment.
 const root = new URL("../", import.meta.url);
@@ -28,6 +29,12 @@ const header = (html) => html.match(/<!-- SHARED HEADER -->[\s\S]*?<!-- END SHAR
 const noArrows = /[\u2190-\u21ff]|&(?:[nsewlrud]{1,2}arr|#x219[0-9]);/iu;
 assert(header(home), "Home has the shared menu");
 assert(footer(home), "Home has the shared contact section");
+const styles = readFileSync(new URL("styles.css", root), "utf8");
+for (const [, font] of styles.matchAll(/url\("([^"]+\.woff2)"\)/g)) {
+  const file = readFileSync(new URL(font, root));
+  assert.equal(file.toString("ascii", 0, 4), "wOF2", font + " must be a WOFF2 file");
+  assert.equal(file.readUInt32BE(8), file.length, font + " must be complete");
+}
 for (const page of pages) {
   const file = new URL(page, root);
   const html = readFileSync(file, "utf8");
@@ -142,6 +149,10 @@ assert.equal(
 );
 const picks = JSON.parse(readFileSync(new URL("content/recommendations.json", root), "utf8"));
 const gallery = JSON.parse(readFileSync(new URL("content/photo-index.json", root), "utf8"));
+const tones = Object.values(photoColors).flat();
+assert.deepEqual(tones.map(([id]) => id).sort(), gallery.map(photo => photo.id).sort(),
+  "Run node scripts/build-photo-colors.cjs after changing the gallery inventory");
+assert.ok(tones.every(([, swatch]) => /^#[\da-f]{6}$/.test(swatch)));
 const find = createSearch(picks, gallery);
 for (const { id, number } of gallery) {
   assert.equal(find("Frame " + number)[0]?.href, "./archive.html#frame-" + id);
@@ -154,6 +165,7 @@ for (const [term, expected] of [
   ["Jimoa", "./work.html#jimoa"], ["recast", "./work.html#recast-heading"],
   ["Iguazu Falls", "./stories.html#map/iguazu"], ["UK", "./stories.html#map?region=United%20Kingdom"],
   ["postcard", "./archive.html#postcard"], ["play golf", "./index.html#play-golf"],
+  ["hobbies", "./index.html#interests"], ["browse by color", "./archive.html#photo-archive"],
 ]) assert.equal(find(term)[0]?.href, expected, "Search for " + term);
 assert.equal(find("nonexistent-1234").length, 0);
 assert.equal(createSearch()("Hakone")[0].href, "./stories.html#map/hakone");

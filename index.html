@@ -10,12 +10,8 @@
     <meta name="theme-color" content="#244054" />
     <title>David Wong · Work & Photography</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&family=DM+Mono:wght@300;400;500&family=Newsreader:ital,wght@0,400;1,500&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="./assets/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/newsreader-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./styles.css" />
     <script src="./site.js" defer></script>
     <script src="./portfolio.js" type="module"></script>
@@ -91,7 +87,7 @@
         <div class="exposure-art" data-frame="66">
           <img src="./assets/photos/frame-66.webp" width="1800" height="1200" fetchpriority="high" alt="A turquoise lifeguard tower on an empty beach beside breaking waves" style="object-position: 30% 50%" />
         </div>
-        <div class="signature">
+        <div class="signature" id="cover-signature">
           <h1>David <em>Wong</em></h1>
           <p>Data analyst at <a href="./work.html#pwc">PwC</a> &amp; photographer in the Silicon Valley</p>
         </div>
@@ -102,14 +98,20 @@
           </div>
           <div class="cover-strip" role="group" aria-label="Choose a cover photograph" hidden></div>
           <div class="cover-actions">
-            <a class="explore" href="#explore" aria-label="Explore David’s work and interests">Explore</a>
             <button type="button" data-pair hidden><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Pair a song</button>
+            <button type="button" data-viewfinder aria-controls="cover-signature" aria-expanded="true" aria-label="Hide title" hidden>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                <path d="M3 9V5h5m8 0h5v4m0 6v4h-5m-8 0H3v-4"/>
+                <path d="M6 6l12 12M6 18 18 6"/>
+              </svg>
+            </button>
+            <a class="explore" href="#explore" aria-label="Explore David’s work and interests">Explore</a>
           </div>
+          <p class="cover-error" role="status"></p>
         </div>
-        <p class="cover-error" role="status"></p>
       </section>
       <section class="directory" id="explore" aria-labelledby="work-heading">
-        <div class="section-label"><h2 id="work-heading">Selected work</h2><a href="./work.html">All work</a></div>
+        <div class="section-label"><h2 id="work-heading">Selected <em>work</em></h2><a href="./work.html">All work</a></div>
         <div class="work-list">
           <a href="./work.html#pwc">
             <h3><img class="pwc-logo" src="./assets/projects/pwc-logo.svg" width="70" height="53" alt="PwC" /></h3>
@@ -125,19 +127,52 @@
           </a>
         </div>
       </section>
-      <section class="after-hours" aria-labelledby="outside-heading">
-        <a href="./archive.html#frame-49"><img src="./assets/photos/frame-49.webp" width="1280" height="853" loading="lazy" alt="Confetti above the stage at a wave to earth concert" /></a>
-        <div>
-          <h2 id="outside-heading">Outside of work</h2>
-          <p>I started taking photos in a black-and-white film class at Pomona, where I also played varsity golf. I now shoot with a Ricoh GR III HDF and a Sony Alpha 6700.</p>
-          <nav aria-label="Interests">
-            <a href="./stories.html#map">Photo map</a>
-            <a href="./stories.html">Stories</a>
-            <a href="./archive.html#photo-archive">All photos</a>
-            <a href="./archive.html?postcard=frame-49#postcard">Postcard</a>
-            <a href="./recommendations.html#song-picker" id="listening">Pick a song</a>
-            <button type="button" id="play-golf" data-play hidden>Play golf</button>
-          </nav>
+      <section class="after-hours" id="interests" aria-labelledby="outside-heading">
+        <h2 id="outside-heading">Outside <em>of work</em></h2>
+        <div class="interest-tabs" role="tablist" aria-label="Interests" hidden>
+          <button type="button" role="tab" id="music-tab" aria-controls="music">Music</button>
+          <button type="button" role="tab" id="photography-tab" aria-controls="photography">Photography</button>
+          <button type="button" role="tab" id="golf-tab" aria-controls="golf-course">Golf</button>
+        </div>
+        <div class="interest" id="music">
+          <a class="interest-print" href="./archive.html#frame-49">
+            <img src="./assets/photos/frame-49.webp" srcset="./assets/photos/small/frame-49.webp 640w, ./assets/photos/frame-49.webp 1280w" sizes="(max-width: 760px) 89vw, 49vw" width="1280" height="853" loading="lazy" alt="Confetti above the stage at a wave to earth concert" />
+            <span>San Francisco <time datetime="2026-09">September 2026</time></span>
+          </a>
+          <div class="interest-copy">
+            <p>That’s wave to earth at Bill Graham Civic Auditorium, just behind the confetti.</p>
+            <nav aria-label="Music">
+              <a href="./recommendations.html#song-picker" id="listening">Pick a song</a>
+              <a href="./archive.html?postcard=frame-49#postcard">Make a concert postcard</a>
+            </nav>
+          </div>
+        </div>
+        <div class="interest" id="photography">
+          <a class="interest-print" href="./archive.html#frame-15">
+            <img src="./assets/photos/frame-15.webp" srcset="./assets/photos/small/frame-15.webp 640w, ./assets/photos/frame-15.webp 1800w" sizes="(max-width: 760px) 89vw, 49vw" width="1800" height="1200" loading="lazy" alt="A red-sailed boat crossing Hong Kong harbour" />
+            <span>Hong Kong <time datetime="2025-06">June 2025</time></span>
+          </a>
+          <div class="interest-copy">
+            <p>I started taking photos in a black-and-white film class at Pomona. I now shoot with a Ricoh GR III HDF and a Sony Alpha 6700.</p>
+            <nav aria-label="Photography">
+              <a href="./stories.html#map">Photo map</a>
+              <a href="./stories.html">Stories</a>
+              <a href="./archive.html#photo-archive">All photos</a>
+            </nav>
+          </div>
+        </div>
+        <div class="interest" id="golf-course">
+          <a class="interest-print" href="./archive.html#frame-18">
+            <img src="./assets/photos/frame-18.webp" srcset="./assets/photos/small/frame-18.webp 640w, ./assets/photos/frame-18.webp 1800w" sizes="(max-width: 760px) 89vw, 49vw" width="1800" height="1200" loading="lazy" alt="Spectators lining a golf fairway under a wide blue sky" />
+            <span>Long Island <time datetime="2025-09">September 2025</time></span>
+          </a>
+          <div class="interest-copy">
+            <p>I played varsity golf at Pomona College.</p>
+            <nav aria-label="Golf">
+              <button type="button" id="play-golf" data-play hidden>Play golf</button>
+              <a href="./stories.html#stories/18">New York, three visits</a>
+            </nav>
+          </div>
         </div>
       </section>
     </main>
@@ -146,6 +181,9 @@
       <figure class="pair-photo"><img width="640" height="427" alt="" /><figcaption></figcaption></figure>
       <div data-song-picker hidden>
         <div class="song-result" data-song-result></div>
+        <div class="recent-songs" data-recent-songs role="group" aria-label="Recent picks" hidden>
+          <span>Recent picks</span>
+        </div>
         <p class="song-picker-status" role="status" data-picker-status></p>
         <div class="sheet-actions">
           <button type="button" data-pick-song>Pick a song</button>

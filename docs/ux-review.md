@@ -1,5 +1,31 @@
 # Portfolio UX review
 
+## December 11, 2026
+
+### Photography, motion and interaction
+
+Reviewed local changes on `codex/photographic-motion` from `2a0e98c`. David wanted a more distinctive experience while keeping the photographs, simple typography and direct navigation. The public photo selection and stable links stayed intact.
+
+| Visitor task | Observation | Change and retest |
+| --- | --- | --- |
+| Explore from Home | The phone cover filled the first screen. A swipe gave no feedback until release. | Explore, the viewfinder, the photo strip and Pair a song fit at 320px and in landscape. A held swipe previews the adjacent print. Escape cancels the drag or restores the title. A canceled drag while a linked cover was loading initially left the wrong image. A delayed request now ends on the matching photograph, caption and URL. |
+| Find a project or personal interest | The project index took up much of the first phone screen. Returning to an interest could lose the selected tab. | The compact index exposes the first project earlier. Each project is a focus target, and the desktop index follows reading progress. Music, Photography and Golf restore on reload. Older links to listening and golf remain usable. Search uses the original project marks. |
+| Browse photographs | The archive offered subject, year and text filters. A failed full image left the viewer empty. | Five labeled color filters use 61 samples from the approved thumbnails. The first review found the strip easy to mistake for decoration, so it now says “Browse by color.” Filtering, changing layout, viewing the next filtered print and clearing filters preserved the order and frame numbers. With a blocked full image, the matching preview stayed visible and retry succeeded. |
+| Follow a story | Prints shared a uniform background, and the last chapter could wrap onto a row by itself. | The mount and progress line follow each photo’s color. Swipe, keyboard, map clusters and trip links worked with both portrait and landscape photos. The chapter list uses balanced rows at intermediate widths and horizontal scrolling on phones. |
+| Try a photograph in another form | Notes offered two fixed treatments. Changing postcard sides instantly replaced the preview. | The Notes slider reaches both endpoints and intermediate positions. Match photo paper changes with the print. A quick sequence of turns ends on the requested side. Shared links omit the note and recipient. Both PNG exports measured 1440 × 1008. |
+| Return to a song | Drawing a new song replaced the last choice. External artwork could be unavailable. | Selecting any of four recent picks restores the song and correct postcard link. The next draw continues the shuffle. Blocked artwork falls back to a record label or a typographic cover. |
+| Navigate with reduced motion | A trial page transition produced browser errors during fast navigation. | Native links remain in control. Motion is limited to individual elements. Reduced motion skips drag previews, turns and animated reveals. About’s album, the phone menu, project links, keyboard search, direct photo links and nested 404 recovery all worked. |
+
+The contact footer uses Pacific time for its light and responds to a pointer with a single ripple. The typefaces load locally. The reviewer verified the footer spacing and the core navigation with external requests blocked.
+
+At 390px, blocking both sizes of a photo showed a retry message. Allowing requests and retrying restored the full image. At 1440px, a simulated thumbnail error during the full image reveal left the photograph and Zoom available without a stale loading notice. Across the 61 matched papers, the lowest calculated contrast between the paper and primary ink was 7.82 to 1.
+
+### Verification
+
+The Windows checkout used Node 24 and the repository scripts through a local npm CLI. `npm run check` passed for eight pages, 385 links and assets, 61 photos and 270 songs. `npm run check:ux` passed at 1440, 390 and 320px in Edge. Additional checks covered 568px landscape, tablet and intermediate widths, WebKit at 390px, reduced motion and pages with scripts disabled. The phone checks used browser emulation. Axe reported no violations under the WCAG 2.0 and 2.1 A/AA rules tested at 390 and 1440px on the eight page routes, open search and open gallery filters. These checks do not establish full accessibility conformance.
+
+The separate Pstack viewer smoke test initially landed on the map because it starts at the legacy bare archive URL. All four checks passed in a temporary copy using `/archive.html#photo-archive`. The installed skill stayed unchanged. Local recordings and stills are in `.local/photo-review/motion/`, excluded from publication.
+
 ## December 9, 2026
 
 ### Selected work logos

@@ -87,6 +87,19 @@ const picker =
   document.querySelector("[data-song-picker]");
 if (picker) {
   picker.hidden = false;
+  const initials = name => name.trim().split(/\s+/).slice(0, 2)
+    .map(word => Array.from(word)[0]).join("").toLocaleUpperCase();
+  // The favorite links keep their title and a typographic cover offline.
+  for (const image of document.querySelectorAll(".pick-art img")) {
+    const fallback = () => {
+      const title = image.closest(".pick").querySelector(".pick-title").textContent;
+      image.parentElement.dataset.initials = initials(title);
+      image.parentElement.setAttribute("aria-hidden", "true");
+      image.remove();
+    };
+    if (image.complete && !image.naturalWidth) fallback();
+    else image.addEventListener("error", fallback, { once: true });
+  }
   const musicCard = picker.querySelector("[data-music-card]");
   const button = picker.querySelector("[data-pick-song]");
   const status = picker.querySelector("[data-picker-status]");
@@ -101,6 +114,79 @@ if (picker) {
     anchor.rel = "noopener noreferrer";
     return anchor;
   };
+  // These picks live only on this page. Replaying one never advances the shuffle.
+  const recent = picker.querySelector("[data-recent-songs]");
+  const recentHeading = recent.firstElementChild;
+  const recentLimit = 4;
+  const nameOf = track => track.title + " by " + track.artists.map(artist => artist.name).join(", ");
+  function sleeve(track, size) {
+    const art = document.createElement("span");
+    art.className = "song-artwork";
+    art.setAttribute("aria-hidden", "true");
+    art.dataset.initials = initials(track.title);
+    const hue = [...track.title].reduce((n, letter) => (31 * n + letter.codePointAt(0)) % 360, 0);
+    art.style.setProperty("--record-label", "hsl(" + hue + "deg 48% 76%)");
+    if (!track.cover) return art;
+    const image = new Image(size, size);
+    image.alt = "";
+    image.addEventListener("error", () => {
+      if (track.coverFallback && image.getAttribute("src") !== track.coverFallback) {
+        image.src = track.coverFallback;
+      } else image.remove();
+    });
+    image.src = track.cover;
+    art.append(image);
+    return art;
+  }
+  function remember(track) {
+    const pick = document.createElement("button");
+    pick.type = "button";
+    pick.title = nameOf(track);
+    pick.setAttribute("aria-label", pick.title);
+    pick.append(sleeve(track, 44));
+    pick.addEventListener("click", () => showTrack(track, pick));
+    recentHeading.after(pick);
+    const picks = recent.querySelectorAll("button");
+    if (picks.length > recentLimit) recent.lastElementChild.remove();
+    recent.hidden = picks.length < 2;
+    return pick;
+  }
+  function showTrack(track, selected) {
+    for (const choice of recent.querySelectorAll("button")) {
+      choice.setAttribute("aria-pressed", String(choice === selected));
+    }
+    const artwork = sleeve(track, 160);
+    const copy = document.createElement("div");
+    copy.className = "song-result-copy";
+    const heading = document.createElement("h3");
+    heading.append(link(track.title, track.url));
+    const artists = document.createElement("p");
+    artists.className = "song-artists";
+    track.artists.forEach((artist, index) => {
+      if (index) artists.append(", ");
+      artists.append(link(artist.name, artist.url));
+    });
+    const listen = link("Listen", track.url);
+    listen.className = "text-link";
+    copy.append(heading, artists, listen);
+    result.replaceChildren(artwork, copy);
+    if (musicCard) {
+      const card = new URL(musicCard.href);
+      card.searchParams.set("song", track.url.split("/").at(-1));
+      musicCard.href = card;
+      musicCard.hidden = false;
+    }
+    picker.dispatchEvent(new CustomEvent("song:draw", { detail: track }));
+    button.textContent = "Pick another song";
+    status.replaceChildren();
+    const announcement = document.createElement("span");
+    announcement.className = "sr-only";
+    announcement.textContent = nameOf(track) + ". ";
+    status.append(
+      announcement,
+      `${total} songs · Shuffled without repeats`,
+    );
+  }
   button.addEventListener("click", async () => {
     if (button.getAttribute("aria-disabled") === "true") return;
     button.setAttribute("aria-disabled", "true");
@@ -112,56 +198,7 @@ if (picker) {
         draw = createSongDraw(tracks);
       }
       const track = draw();
-      const artwork = document.createElement("div");
-      artwork.className = "song-artwork";
-      if (track.cover) {
-        const image = document.createElement("img");
-        image.src = track.cover;
-        image.alt = `Artwork for ${track.title}`;
-        image.width = 160;
-        image.height = 160;
-        image.addEventListener("error", () => {
-          if (
-            track.coverFallback &&
-            image.getAttribute("src") !== track.coverFallback
-          ) {
-            image.src = track.coverFallback;
-          } else {
-            image.remove();
-          }
-        });
-        artwork.append(image);
-      }
-      const copy = document.createElement("div");
-      copy.className = "song-result-copy";
-      const heading = document.createElement("h3");
-      heading.append(link(track.title, track.url));
-      const artists = document.createElement("p");
-      artists.className = "song-artists";
-      track.artists.forEach((artist, index) => {
-        if (index) artists.append(", ");
-        artists.append(link(artist.name, artist.url));
-      });
-      const listen = link("Listen", track.url);
-      listen.className = "text-link";
-      copy.append(heading, artists, listen);
-      result.replaceChildren(artwork, copy);
-      if (musicCard) {
-        const card = new URL(musicCard.href);
-        card.searchParams.set("song", track.url.split("/").at(-1));
-        musicCard.href = card;
-        musicCard.hidden = false;
-      }
-      picker.dispatchEvent(new CustomEvent("song:draw", { detail: track }));
-      button.textContent = "Pick another song";
-      status.replaceChildren();
-      const announcement = document.createElement("span");
-      announcement.className = "sr-only";
-      announcement.textContent = `${track.title} by ${track.artists.map((a) => a.name).join(", ")}. `;
-      status.append(
-        announcement,
-        `${total} songs · Shuffled without repeats`,
-      );
+      showTrack(track, remember(track));
     } catch {
       status.textContent = "The songs couldn’t load. Please try again.";
       button.textContent = "Try again";

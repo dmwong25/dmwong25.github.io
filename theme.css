@@ -61,16 +61,17 @@ em {
   position: relative;
   width: 100%;
   aspect-ratio: 1;
-  background: repeating-radial-gradient(circle, #344e63 0 2px, #2c4356 3px 5px);
+  background: repeating-radial-gradient(circle, #23373e 0 1px, #13242a 1.5px 3px);
   display: grid;
   place-items: center;
+  border-radius: 50%;
 }
 .song-artwork::before {
   content: "";
-  width: 26%;
+  width: 38%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #d6cab5;
+  background: radial-gradient(circle, #16282f 0 8%, var(--record-label, #e5a983) 10%);
 }
 .song-artwork img {
   position: absolute;
@@ -78,6 +79,70 @@ em {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  box-shadow: 0 5px 15px #0d212636;
+}
+.song-result .song-artwork::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 3%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #dbb18b 0 18%, transparent 19%),
+    conic-gradient(from 35deg, transparent, #bacfd529 13%, transparent 22% 50%, #bacfd526 63%, transparent 75%),
+    repeating-radial-gradient(#112129 0 1px, #263a43 1.5px 2px);
+  box-shadow: 0 1px 5px #05111638;
+  translate: 24% 0;
+}
+.song-result .song-artwork {
+  isolation: isolate;
+  width: 84%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .song-result .song-artwork::after { animation: pull-record .6s var(--ease-out); }
+  @keyframes pull-record { from { translate: 0 0; rotate: -45deg; } }
+  .song-result .song-artwork img { animation: place-sleeve .4s var(--ease-out); }
+  @keyframes place-sleeve { from { opacity: .3; translate: 0 6px; rotate: -4deg; } }
+}
+.recent-songs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font: 12px/1.5 var(--font-mono);
+}
+.recent-songs > span { margin-right: auto; }
+.recent-songs button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  background: none;
+  border: none;
+  padding: 0;
+  transition: transform .24s var(--ease-out);
+}
+.recent-songs .song-artwork { width: 38px; }
+.recent-songs .song-artwork::before {
+  content: attr(data-initials);
+  width: 70%;
+  display: grid;
+  place-items: center;
+  font: 500 11px var(--font-sans);
+  background: var(--record-label);
+  color: var(--ink);
+}
+.song-result .song-artwork:not(:has(img))::after { display: none; }
+.recent-songs button[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px currentColor; }
+.recent-songs button:is(:hover,:focus-visible) { transform: translateY(-3px); }
+.recent-songs button:active { transform: scale(.95); }
+[data-song-picker] { container-type: inline-size; }
+@container (max-width: 310px) {
+  .recent-songs > span { width: 100%; }
 }
 .song-result-copy {
   min-width: 0;
@@ -123,6 +188,9 @@ html:has(#postcard:target, #photo-archive:target, #postcard-photo:target) {
   background: var(--paper-deep);
   border: 1px solid var(--line);
   scroll-margin-top: 12px;
+}
+@media (min-width: 761px) and (min-height: 740px) {
+  .postcard-preview { position: sticky; top: calc(var(--header-height) + 24px); }
 }
 .postcard-sides {
   display: flex;
@@ -173,13 +241,24 @@ html:has(#postcard:target, #photo-archive:target, #postcard-photo:target) {
   border-color: var(--ink);
   color: var(--paper);
 }
+.postcard-sides button, .postcard-paper-options label, .postcard-form-actions button {
+  transition: background-color .24s var(--ease-out), border-color .24s, color .24s;
+}
+.postcard-sides button { flex: 1; padding-inline: 6px; }
+.postcard-preview figure { position: relative; }
+.postcard-preview .turning-side {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
 .postcard-preview canvas {
+  backface-visibility: hidden;
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 10 / 7;
   border: 1px solid var(--line);
-  box-shadow: 4px 4px 0 #233e5714;
+  box-shadow: 0 12px 20px -10px #233e5730, 0 2px 3px #233e571a;
 }
 .postcard-preview figcaption {
   padding-top: 14px;
@@ -228,22 +307,46 @@ html:has(#postcard:target, #photo-archive:target, #postcard-photo:target) {
   margin: 0 0 18px;
 }
 .postcard-paper-options {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
-.postcard-paper-options label {
+.postcard form .postcard-paper-options label {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   min-height: 44px;
-  padding: 8px 12px;
+  padding: 8px;
   margin: 0;
   border: 1px solid var(--line);
   cursor: pointer;
 }
+.postcard-paper-options label:has(:checked) { border-color: var(--ink); background: #fff; }
+.postcard-paper-options label:hover { border-color: var(--ink-soft); }
 .postcard-paper-options input {
+  flex: none;
+  margin: 0;
   accent-color: var(--ink);
+}
+@media (forced-colors: none) {
+  .postcard-paper-options input {
+    appearance: none;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    border: 1px solid #233e5745;
+    background: var(--stock);
+    cursor: pointer;
+  }
+  .postcard-paper-options input[value="match"] {
+    background: linear-gradient(135deg,var(--stock) 49%,var(--swatch) 50%);
+  }
+  .postcard-paper-options input:checked {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--ink);
+  }
+}
+@media (max-width: 360px) {
+  .postcard form .postcard-paper-options label { gap: 7px; font-size: 13px; }
 }
 #postcard-hint, #postcard-privacy {
   margin-top: 8px;

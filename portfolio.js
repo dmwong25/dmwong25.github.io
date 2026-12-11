@@ -12,26 +12,78 @@ if (location.hash === "#postcard" && /^frame-\d+$/.test(incoming.get("print"))) 
   location.replace(editor);
 }
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-if (!reduceMotion.matches && "IntersectionObserver" in window) {
-  const reveal = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.remove("waiting");
-      reveal.unobserve(entry.target);
-    }
+// All three prints and their links are usable as ordinary sections without JS.
+const interests = $("#interests");
+const tablist = interests.querySelector('[role="tablist"]');
+const tabs = [...tablist.querySelectorAll("button")];
+const prints = tabs.map(tab => document.getElementById(tab.getAttribute("aria-controls")));
+const panelForHash = () => {
+  const target = document.getElementById(location.hash.slice(1));
+  return target ? prints.findIndex(print => print.contains(target)) : -1;
+};
+function selectInterest(index, remember = false) {
+  const panel = prints[index];
+  if (!panel) return;
+  prints.forEach((print, i) => {
+    print.hidden = i !== index;
+    tabs[i].tabIndex = i === index ? 0 : -1;
+    tabs[i].setAttribute("aria-selected", String(i === index));
   });
-  for (const section of document.querySelectorAll(".directory, .after-hours")) {
-    if (section.getBoundingClientRect().top < innerHeight) continue;
-    section.classList.add("waiting");
-    section.addEventListener("focusin", () => section.classList.remove("waiting"), { once: true });
-    reveal.observe(section);
+  if (remember) {
+    const url = new URL(location.href);
+    if (panelForHash() !== -1) url.hash = panel.id;
+    history.replaceState({ ...history.state, interest: panel.id }, "", url);
   }
 }
+tabs.forEach((tab, i) => {
+  const panel = prints[i];
+  panel.setAttribute("role", "tabpanel");
+  panel.setAttribute("aria-labelledby", tab.id);
+  tab.addEventListener("click", () => selectInterest(i, true));
+  tab.addEventListener("keydown", event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    const next = {
+      ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i + tabs.length - 1) % tabs.length,
+      Home: 0, End: tabs.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    selectInterest(next, true);
+    tabs[next].focus({ preventScroll: true });
+  });
+});
+function restoreInterest() {
+  const target = panelForHash();
+  const saved = prints.findIndex(panel => panel.id === history.state?.interest);
+  selectInterest(target < 0 ? Math.max(0, saved) : target);
+  // Older links can point at a control that was hidden during fragment navigation.
+  if (target >= 0) {
+    const destination = document.getElementById(location.hash.slice(1));
+    interests.scrollIntoView({ block: "start", behavior: "instant" });
+    if (destination.matches("a,button")) {
+      destination.focus({ preventScroll: true });
+      destination.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
+  }
+}
+tablist.hidden = false;
 const cover = $(".exposures");
 const art = $(".exposure-art");
 const caption = $("[data-caption]");
 const counter = $("[data-counter]");
 const error = $(".cover-error");
+const signature = $("#cover-signature");
+const viewfinder = $("[data-viewfinder]");
+const easeOut = getComputedStyle(cover).getPropertyValue("--ease-out").trim() || "ease-out";
+function setViewfinder(active) {
+  cover.classList.toggle("is-viewfinder", active);
+  signature.inert = active;
+  viewfinder.setAttribute("aria-expanded", String(!active));
+  viewfinder.setAttribute("aria-label", active ? "Show title" : "Hide title");
+}
+viewfinder.hidden = false;
+viewfinder.addEventListener("click", () => setViewfinder(!signature.inert));
+
 const frames = [
   ["66", "Lifeguard tower", "A turquoise lifeguard tower on an empty beach beside breaking waves", 30],
   ["24", "Mountain lake", "A small boat crossing a deep blue mountain lake", 80],
@@ -45,17 +97,23 @@ let requested = 0;
 let revision = 0;
 let transition;
 let captionTransition;
+let drag;
+let preview;
 const strip = $(".cover-strip");
 const choices = frames.map(([id, title], index) => {
   const button = document.createElement("button");
   button.type = "button";
   button.dataset.cover = id;
   button.setAttribute("aria-label", title);
-  const preview = new Image(60, 40);
-  preview.src = "./assets/photos/small/frame-" + id + ".webp";
-  preview.alt = "";
-  preview.draggable = false;
-  button.append(preview);
+  const thumb = new Image(60, 40);
+  thumb.src = "./assets/photos/small/frame-" + id + ".webp";
+  thumb.alt = "";
+  thumb.draggable = false;
+  thumb.addEventListener("error", () => {
+    thumb.hidden = true;
+    button.append(String(index + 1).padStart(2, "0"));
+  }, { once: true });
+  button.append(thumb);
   button.addEventListener("click", () => showFrame(index, Math.sign(index - current)));
   strip.append(button);
   return button;
@@ -72,6 +130,16 @@ function markCover() {
 }
 markCover();
 strip.hidden = false;
+const opening = art.lastElementChild;
+opening.decode().catch(async () => {
+  if (!opening.isConnected) return;
+  opening.src = choices[0].firstElementChild.src;
+  try {
+    await opening.decode();
+  } catch {
+    if (opening.isConnected && !current) error.textContent = "Photo unavailable. Try another frame.";
+  }
+});
 function writeCoverLink() {
   const link = new URL(location.href);
   if (current === 0) link.searchParams.delete("cover");
@@ -84,33 +152,46 @@ function restoreCover() {
   if (index < 0 && key !== null) writeCoverLink();
   if (requested !== Math.max(index, 0)) showFrame(Math.max(index, 0));
 }
-function advance(direction) {
-  showFrame((requested + direction + frames.length) % frames.length, direction);
+function neighbor(index, direction) {
+  return (index + direction + frames.length) % frames.length;
 }
-async function showFrame(index, direction = 0) {
-  requested = index;
-  const request = ++revision;
-  const [id, title, alt, x] = frames[index];
-  error.textContent = "";
-  if (index === current) {
-    writeCoverLink();
-    return;
-  }
+function advance(direction) {
+  showFrame(neighbor(requested, direction), direction);
+}
+function develop(index) {
+  const [id, , alt, x] = frames[index];
   const next = id === "49" ? new Image(1280, 853) : new Image(1800, 1200);
   next.className = "developed";
   next.alt = alt;
   next.style.objectPosition = x + "% 50%";
   next.src = "./assets/photos/frame-" + id + ".webp";
+  return next;
+}
+async function showFrame(index, direction = 0, swipe = null) {
+  if (!swipe) cancelDrag(false);
+  requested = index;
+  const request = ++revision;
+  const [id, title] = frames[index];
+  error.textContent = "";
+  if (index === current && art.lastElementChild.naturalWidth) {
+    writeCoverLink();
+    return;
+  }
+  const next = swipe?.photo ?? develop(index);
   try {
     await next.decode();
   } catch {
     if (revision === request) {
+      dismissPreview(true);
+      requested = current;
+      if (strip.contains(document.activeElement)) choices[current].focus({ preventScroll: true });
       error.textContent = "Photo unavailable. Try another frame.";
       writeCoverLink();
     }
     return;
   }
   if (revision !== request) return;
+  dismissPreview();
   transition?.finish();
   captionTransition?.finish();
   const previous = art.lastElementChild;
@@ -129,15 +210,16 @@ async function showFrame(index, direction = 0) {
     transition = null;
     return;
   }
-  transition = next.animate([
-    { opacity: 0, transform: "scale(1.035) translateX(" + direction * 1.2 + "%)" },
-    { opacity: 1, transform: "none" },
-  ], { duration: 650, easing: "cubic-bezier(.2,.64,.24,1)" });
-  // The new caption comes into view once the new frame dominates the dissolve.
-  captionTransition = caption.parentElement.animate([
-    { opacity: 0 }, { opacity: 0, offset: .38 }, { opacity: 1 },
-  ], { duration: 480 });
+  const start = swipe ? { transform: swipe.layer.style.transform } :
+    { opacity: 0, transform: "scale(1.035) translateX(" + direction * 1.2 + "%)" };
+  transition = next.animate([start, { opacity: 1, transform: "none" }],
+    { duration: swipe ? 340 : 580, easing: easeOut });
   transition.onfinish = () => previous.remove();
+  if (document.activeElement !== caption) {
+    captionTransition = caption.parentElement.animate([
+      { opacity: .45, transform: "translateY(4px)" }, { opacity: 1, transform: "none" },
+    ], { duration: 360, easing: easeOut });
+  }
 }
 counter.hidden = false;
 caption.addEventListener("click", event => {
@@ -151,8 +233,17 @@ window.addEventListener("pageshow", () => {
 });
 window.addEventListener("popstate", restoreCover);
 document.addEventListener("keydown", event => {
-  if (event.altKey || event.ctrlKey || event.metaKey || $("dialog[open], .masthead.expanded")) return;
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || $("dialog[open], .masthead.expanded")) return;
+  if (event.key === "Escape" && drag) {
+    cancelDrag();
+    return;
+  }
   if (cover.getBoundingClientRect().bottom < innerHeight / 2) return;
+  if (event.key === "Escape" && signature.inert) {
+    setViewfinder(false);
+    if (cover.contains(document.activeElement)) viewfinder.focus({ preventScroll: true });
+    return;
+  }
   const inStrip = strip.contains(event.target);
   if (inStrip && (event.key === "Home" || event.key === "End")) {
     event.preventDefault();
@@ -165,19 +256,100 @@ document.addEventListener("keydown", event => {
     if (inStrip) choices[requested].focus({ preventScroll: true });
   }
 });
-let touch;
+
+// Keep the last image and its link committed until the incoming file decodes.
+// The strip's small copy can follow a finger while the larger one loads.
+function previewFrame(direction, distance) {
+  if (preview?.direction !== direction) {
+    dismissPreview();
+    const index = neighbor(current, direction);
+    const choice = choices[index];
+    const layer = choice.firstElementChild.cloneNode();
+    const photo = develop(index);
+    layer.dataset.preview = frames[index][0];
+    layer.setAttribute("aria-hidden", "true");
+    layer.style.objectPosition = photo.style.objectPosition;
+    photo.addEventListener("load", () => {
+      if (layer.isConnected) {
+        layer.src = photo.src;
+        layer.hidden = false;
+      }
+    }, { once: true });
+    choice.dataset.peeking = "";
+    art.prepend(layer);
+    preview = { direction, index, choice, layer, photo };
+  }
+  const remaining = Math.max(0, drag.width - distance);
+  preview.layer.style.transform = "translateX(" + direction * remaining + "px)";
+}
+function dismissPreview(rewind = false) {
+  if (!preview) return;
+  const { layer, direction, choice } = preview;
+  preview = null;
+  delete choice.dataset.peeking;
+  if (!rewind || reduceMotion.matches || !layer.animate) {
+    layer.remove();
+    return;
+  }
+  const retreat = layer.animate([
+    { transform: layer.style.transform }, { transform: "translateX(" + direction * 100 + "%)" },
+  ], { duration: 240, easing: easeOut });
+  retreat.onfinish = () => layer.remove();
+}
+function cancelDrag(resume = true) {
+  const pending = drag?.pending;
+  drag = null;
+  cover.classList.remove("is-dragging");
+  dismissPreview(true);
+  if (resume && pending !== undefined) showFrame(pending);
+}
 cover.addEventListener("pointerdown", event => {
-  if (!event.isPrimary || event.button !== 0 || event.target.closest("a, button")) return;
-  touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  if (!event.isPrimary) return cancelDrag();
+  if (event.button !== 0 || event.target.closest("a, button")) return;
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY, width: cover.clientWidth };
   cover.setPointerCapture(event.pointerId);
 });
-cover.addEventListener("pointercancel", () => { touch = null; });
+cover.addEventListener("pointermove", event => {
+  if (drag?.id !== event.pointerId) return;
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+  if (!drag.horizontal) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
+    if (Math.abs(dx) <= Math.abs(dy) * 1.5) return cancelDrag();
+    drag.horizontal = true;
+    // Suspend a slow selection or deep link until this gesture commits or cancels.
+    if (requested !== current) drag.pending = requested;
+    revision++;
+    requested = current;
+    dismissPreview();
+    transition?.finish();
+    captionTransition?.finish();
+    cover.classList.add("is-dragging");
+  }
+  if (!reduceMotion.matches) previewFrame(dx < 0 ? 1 : -1, Math.abs(dx));
+});
+for (const type of ["pointercancel", "lostpointercapture"]) {
+  cover.addEventListener(type, event => {
+    if (drag?.id === event.pointerId) cancelDrag();
+  });
+}
+window.addEventListener("blur", () => cancelDrag());
 cover.addEventListener("pointerup", event => {
-  if (touch?.id !== event.pointerId) return;
-  const dx = event.clientX - touch.x;
-  const dy = event.clientY - touch.y;
-  touch = null;
-  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) advance(dx < 0 ? 1 : -1);
+  if (drag?.id !== event.pointerId) return;
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+  if (Math.abs(dx) <= 45 || Math.abs(dx) <= Math.abs(dy) * 1.5) return cancelDrag();
+  drag = null;
+  cover.classList.remove("is-dragging");
+  const direction = dx < 0 ? 1 : -1;
+  if (preview?.direction === direction) showFrame(preview.index, direction, preview);
+  else advance(direction);
+});
+reduceMotion.addEventListener("change", () => {
+  if (!reduceMotion.matches) return;
+  transition?.finish();
+  captionTransition?.finish();
+  dismissPreview();
 });
 
 for (const btn of document.querySelectorAll("[data-dismiss]")) {
@@ -321,3 +493,5 @@ $("[data-play]").addEventListener("click", () => {
   if (!position) restart();
   $("#golf").showModal();
 });
+restoreInterest();
+window.addEventListener("hashchange", restoreInterest);

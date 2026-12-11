@@ -10,13 +10,13 @@ For browser tests, use Node.js 20 or later. Run `npm ci` and `npx playwright ins
 
 ## Structure
 
-- `index.html` opens with six photographs. Thumbnails, arrow keys and swipes change frames. The caption opens the full photograph. A link such as `?cover=49` restores a particular cover. Update the sequence in `portfolio.js` and keep the first image in the HTML for immediate loading.
+- `index.html` opens with six photographs. Drag to preview a neighbor, or change frames with the thumbnails and arrow keys. The viewfinder hides the introduction and Escape restores it. The caption opens the full photograph. A link such as `?cover=49` restores a particular cover. Keep the first frame in the HTML and the sequence in `portfolio.js`. The interests section accepts direct links to `#music`, `#photography` and `#golf-course`.
 - `work.html` pairs a project index with five linked entries. The Jimoa entry includes the original app preview and a TestFlight link. See `assets/projects/README.md` for image provenance.
 - Photos opens the fullscreen map at `stories.html#map`. A bare `archive.html` bookmark also opens the map when JavaScript is available. All photos opens the gallery at `archive.html#photo-archive`. Use `archive.html#main` for the featured reel. Direct frame and postcard links retain their destinations.
 - `stories.html` links travel stories, a world atlas and the postcard editor. Each story has an optional song. Use `#stories/15` or `#map/hong-kong/15` for a specific frame. The gallery viewer links mapped frames to the same place.
 - `about.html` includes a three-photo album and expandable experience, education and credential entries.
-- `notes.html` lets visitors compare a digital photo in color and grayscale and flip a sample postcard.
-- `recommendations.html` includes selections generated from `content/recommendations.json`.
+- `notes.html` has a draggable color and grayscale comparison, two full-photo presets and a sample postcard.
+- `recommendations.html` includes selections generated from `content/recommendations.json`. Home and Favorites keep the four most recent picks for the current page only. Selecting a previous pick updates the postcard without consuming a song from the shuffle.
 
 Keep shared headers and footers in sync across pages. The mobile menu collapses when JavaScript is available. Core links and the gallery remain usable without it. Base styles live in `styles.css`. The song artwork and editor use `theme.css`. The cover and masthead use `portfolio.css`. Page layouts and the footer use `interiors.css`. Gallery views and the photo viewer use `gallery.css`.
 
@@ -24,7 +24,11 @@ Search opens from the main navigation or with Ctrl+K or Command+K. The browser l
 
 `site.js` handles shared navigation, the album, project index, notes, and email copying. `gallery.js` handles the filmstrip, archive and viewer. Gallery links use stable photo IDs even when the display order changes. Visitors can pair a homepage photo with a song or start a concert postcard with their latest pick on Favorites. The postcard URL carries a frame ID and optional public track ID. The editor resolves them against the gallery and local song collection before showing a printable song credit. Recipient and message text stay in the visitor’s browser. The optional putting game uses `putting.js` for aiming and shot calculations.
 
-Previously shared Home links with `?print=…&song=…#postcard` open the Photos editor. Copy link shares the photo, paper color and optional song. Prepare downloads creates two 1440 × 1008 PNGs. Only the message side includes the recipient and note.
+Previously shared Home links with `?print=…&song=…#postcard` open the Photos editor. Copy link shares the photo, paper color and optional song. The Match photo option uses the selected print's swatch. The postmark uses its public month and year. Prepare downloads creates two 1440 × 1008 PNGs. Only the message side includes the recipient and note.
+
+### Photo colors
+
+The color ribbon, story mounts and matched postcard paper use the same small catalog, `photo-colors.js`. One stripe represents one public photograph. The palette groups are visual approximations. They never change frame order, numbering or links. After adding or removing a photograph, rebuild the search index first. Then run `node scripts/build-photo-colors.cjs` with Sharp available to Node. Rebuild colors after replacing a thumbnail as well. The script samples the small WebP files listed in `content/photo-index.json`. It reads no source metadata. The website and both test suites use the generated catalog directly.
 
 ## Recommendations and notes
 
@@ -81,7 +85,7 @@ Responsive 640-pixel copies in `assets/photos/small/` reduce image transfers on 
 
 ## Publishing
 
-The existing GitHub Pages setup can serve these files directly. Merge the reviewed changes into the publishing branch to release them; local preview changes do not update the live website. Keep page descriptions, canonical URLs, Open Graph metadata, `robots.txt`, and `sitemap.xml` aligned if paths or the domain change. Google Fonts are optional external resources with local fallback font stacks.
+The existing GitHub Pages setup can serve these files directly. Merge the reviewed changes into the publishing branch to release them. Keep page descriptions, canonical URLs, Open Graph metadata, `robots.txt`, and `sitemap.xml` aligned if paths or the domain change. The site serves Latin WOFF2 files for Newsreader, Work Sans and DM Mono from `assets/fonts`. The Fontsource packages are version 5.3.1. Each family’s SIL Open Font License is alongside its files. System fallbacks handle other scripts and unavailable fonts.
 
 ## September 2026 audit
 

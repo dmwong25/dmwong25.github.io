@@ -1,4 +1,5 @@
 import { loadSongLibrary } from "./song-picker.js";
+import { photoColors } from "./photo-colors.js";
 
 const editor = document.querySelector("[data-postcard-editor]");
 const form = document.querySelector("[data-postcard-form]");
@@ -25,6 +26,20 @@ const paperColors = {
   blue: { paper: "#233e57", ink: "#f6f4eb", line: "#8198aa" },
   sage: { paper: "#e1e8e2", ink: "#294c40", line: "#97ada2" },
 };
+// Derive a pale paper and a dark printing ink from the same published swatch.
+const swatches = new Map(Object.values(photoColors).flat());
+function paperForPhoto(id) {
+  const color = swatches.get(id);
+  if (!color) return paperColors.cream;
+  const channels = color.slice(1).match(/../g).map(pair => parseInt(pair, 16));
+  const tint = (base, fraction) => "rgb(" + channels.map(value =>
+    Math.round(base * (1 - fraction) + value * fraction)).join(", ") + ")";
+  return { paper: tint(255, .22), ink: tint(18, .32), line: tint(155, .3) };
+}
+const matchesPhoto = form.querySelector('[name="paper"][value="match"]');
+for (const input of form.querySelectorAll('[name="paper"]')) {
+  if (input !== matchesPhoto) input.style.setProperty("--stock", paperColors[input.value].paper);
+}
 const featured = new Map([
   ["frame-56", "On the rocks"],
   ["frame-67", "After dark"],
@@ -50,7 +65,10 @@ for (const frame of document.querySelectorAll("[data-photo-year]")) {
   }
   const option = new Option(`${number} · ${name || image.alt}`, frame.id);
   groups.get(groupName).append(option);
-  photos.set(frame.id, { url: image.src, alt: image.alt, number, name: name || number });
+  photos.set(frame.id, {
+    url: image.src, alt: image.alt, number, name: name || number,
+    date: frame.querySelector("time").textContent, stock: paperForPhoto(frame.id.slice(6)),
+  });
 }
 const featuredGroup = groups.get("Featured photos");
 if (featuredGroup) select.append(featuredGroup);
@@ -60,7 +78,7 @@ for (const [name, group] of groups) {
 const params = new URLSearchParams(location.search);
 const linkedPhoto = params.get("postcard");
 const paper = params.get("paper");
-if (Object.hasOwn(paperColors, paper)) form.elements.paper.value = paper;
+if (Object.hasOwn(paperColors, paper) || paper === "match") form.elements.paper.value = paper;
 if (photos.has(linkedPhoto)) select.value = linkedPhoto;
 else if (photos.has("frame-17")) select.value = "frame-17";
 
@@ -107,14 +125,41 @@ function drawMessage(context, message, x, y) {
 }
 
 function draft() {
+  const photo = photos.get(select.value);
   return {
-    photo: photos.get(select.value),
+    photo,
     image,
-    colors: paperColors[form.elements.paper.value],
+    colors: matchesPhoto.checked ? photo.stock : paperColors[form.elements.paper.value],
     recipient: form.elements.recipient.value.trim(),
     song: form.elements.includeSong.checked ? song : "",
     message: form.elements.note.value.trim().replace(/\s+/g, " "),
   };
+}
+
+function postmark(context, photo, ink) {
+  context.save();
+  context.translate(892, 176);
+  context.rotate(-.1);
+  context.strokeStyle = ink;
+  context.globalAlpha = .72;
+  context.lineWidth = 2.5;
+  for (const radius of [74, 82]) {
+    context.beginPath();
+    context.arc(0, 0, radius, 0, Math.PI * 2);
+    context.stroke();
+  }
+  context.textAlign = "center";
+  context.font = 'italic 50px "Newsreader", Georgia, serif';
+  context.fillText("dw", 0, -34);
+  context.font = '15px "DM Mono", monospace';
+  context.fillText(photo.date.toUpperCase(), 0, 20, 116);
+  context.beginPath();
+  for (let y = -22; y <= 22; y += 11) {
+    context.moveTo(91, y);
+    context.bezierCurveTo(142, y - 22, 166, y + 22, 220, y);
+  }
+  context.stroke();
+  context.restore();
 }
 
 function drawCard(canvas, card, face) {
@@ -128,9 +173,9 @@ function drawCard(canvas, card, face) {
   context.textBaseline = "top";
   if (face === "front") {
     if (card.image) fitPhoto(context, card.image, 48, 48, 1344, 838);
-    context.font = "36px Georgia, serif";
+    context.font = '40px "Newsreader", Georgia, serif';
     context.fillText(card.photo.name, 48, 920, 870);
-    context.font = "20px monospace";
+    context.font = '20px "DM Mono", monospace';
     context.textAlign = "right";
     context.fillText("Photograph by David Wong", 1392, 934);
     context.textAlign = "left";
@@ -139,8 +184,9 @@ function drawCard(canvas, card, face) {
 
   context.strokeRect(48, 48, 1344, 912);
   context.fillRect(84, 236, 120, 3);
-  context.font = "82px Georgia, serif";
+  context.font = 'italic 88px "Newsreader", Georgia, serif';
   context.fillText("Postcard", 84, 110);
+  postmark(context, card.photo, ink);
   context.beginPath();
   context.moveTo(850, 300);
   context.lineTo(850, 840);
@@ -168,7 +214,7 @@ function drawCard(canvas, card, face) {
     }
     context.stroke();
   }
-  context.font = "21px monospace";
+  context.font = '21px "DM Mono", monospace';
   context.fillText(`${card.photo.number} · David Wong`, 84, 890);
   if (card.song) {
     context.font = "italic 28px Georgia, serif";
@@ -181,6 +227,8 @@ function drawCard(canvas, card, face) {
 
 function renderPreview() {
   const card = draft();
+  matchesPhoto.style.setProperty("--stock", card.photo.stock.paper);
+  matchesPhoto.style.setProperty("--swatch", swatches.get(select.value.slice(6)) || card.photo.stock.ink);
   drawCard(preview, card, side);
   for (const button of sideButtons) {
     button.setAttribute("aria-pressed", String(button.dataset.postcardSide === side));
@@ -194,7 +242,7 @@ function renderPreview() {
   readableNote.textContent = [card.message, card.song].filter(Boolean).join(" · ");
   preview.setAttribute("aria-label", side === "front"
     ? `Photo side. ${card.photo.alt}. Photograph by David Wong.`
-    : `Message side. ${card.recipient ? `To ${card.recipient}. ` : ""}${card.message || "Blank message."} ${card.song}`);
+    : `Message side. ${card.recipient ? `To ${card.recipient}. ` : ""}${card.message || "Blank message."} ${card.song} ${card.photo.number}, ${card.photo.date}.`);
   save.setAttribute("aria-disabled", String(!image || preparing || loadingSong));
 }
 
@@ -279,15 +327,47 @@ copyCard.addEventListener("click", async () => {
 });
 retry.addEventListener("click", loadPhoto);
 document.addEventListener("postcard:select", (event) => choosePhoto(event.detail));
+// Animate a temporary copy of the old side. Edits, links and PNG downloads
+// always use the live card, even when a second turn interrupts the first.
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+let turn;
+function finishTurn() {
+  if (!turn) return;
+  turn.outgoing.cancel();
+  turn.incoming.cancel();
+  turn.copy.remove();
+  turn = null;
+}
+reduced.addEventListener("change", finishTurn);
+function turnTo(face) {
+  if (side === face) return;
+  finishTurn();
+  let copy;
+  if (!reduced.matches && preview.animate) {
+    copy = document.createElement("canvas");
+    copy.width = preview.width;
+    copy.height = preview.height;
+    copy.className = "turning-side";
+    copy.setAttribute("aria-hidden", "true");
+    copy.getContext("2d").drawImage(preview, 0, 0);
+    preview.after(copy);
+  }
+  side = face;
+  renderPreview();
+  if (!copy) return;
+  const angle = side === "back" ? -180 : 180;
+  const pose = degrees => ({ transform: "perspective(1500px) rotateY(" + degrees + "deg)" });
+  const timing = { duration: 520, easing: "cubic-bezier(.48,0,.22,1)" };
+  const outgoing = copy.animate([pose(0), pose(angle)], { ...timing, fill: "forwards" });
+  const incoming = preview.animate([pose(-angle), pose(0)], timing);
+  turn = { outgoing, incoming, copy };
+  incoming.onfinish = () => { if (turn?.incoming === incoming) finishTurn(); };
+}
 for (const button of sideButtons) {
-  button.addEventListener("click", () => {
-    side = button.dataset.postcardSide;
-    renderPreview();
-  });
+  button.addEventListener("click", () => turnTo(button.dataset.postcardSide));
 }
 document.querySelector("[data-postcard-review]").addEventListener("click", () => {
-  side = "back";
-  renderPreview();
+  turnTo("back");
   preview.closest(".postcard-preview").scrollIntoView({ block: "start", behavior: "instant" });
   sideButtons.find((button) => button.dataset.postcardSide === "back").focus({ preventScroll: true });
 });
@@ -326,6 +406,7 @@ const observer = new IntersectionObserver((entries) => {
 renderPreview();
 editor.hidden = false;
 observer.observe(editor);
+document.fonts?.ready.then(renderPreview);
 
 // The four original folio tracks remain valid even if they leave the shuffle library.
 async function loadChoices() {
